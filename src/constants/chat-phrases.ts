@@ -1,7 +1,7 @@
 /**
  * Preset quick-chat phrases and emotes. Chat is preset-only for safety.
  * The server only accepts phrases from this list, so any change here also needs
- * the matching row in supabase/seed.sql.
+ * the matching row in the social_safety migration.
  */
 export const CHAT_PHRASES: string[] = [
   'Hi!',

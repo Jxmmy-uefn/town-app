@@ -9,6 +9,8 @@ import { catalogItem } from '@/constants/items';
 type Draw = (c: Ctx) => string;
 
 const FURNITURE: Record<string, Draw> = {
+  'room-trophy': (c) =>
+    `<path d="M18 58 H46 L42 50 H22 Z" fill="${c.P('#ffc61a')}"${st}/><rect x="24" y="44" width="16" height="7" rx="2" fill="${c.P('#e0a010')}"${st}/><path d="M26 44 C20 32 24 16 28 8 H36 C40 16 44 32 38 44 Z" fill="${c.P('#ffd23f')}" fill-opacity=".75"${st}/><circle cx="31" cy="34" r="4.5" fill="${c.R('#ff9a1f')}"/><circle cx="34" cy="21" r="3" fill="${c.R('#ff9a1f')}"/><path d="M12 22 Q10 34 24 36 M52 22 Q54 34 40 36" stroke="#ffc61a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="${star(32, 4, 4)}" fill="#fff6c0"/>${shine(28, 22, 1.6, 9, 0.8)}`,
   'wooden-chair': (c) =>
     `<path d="M18 30 V56 M46 30 V56" stroke="${D('#c88a4a', 0.3)}" stroke-width="4" stroke-linecap="round"/><rect x="16" y="8" width="32" height="24" rx="6" fill="${c.P('#d9a066')}"${st}/><path d="M22 14 H42 M22 20 H42 M22 26 H42" stroke="${D('#d9a066', 0.25)}" stroke-width="1.5"/><rect x="12" y="30" width="40" height="9" rx="4.5" fill="${c.P('#e8b47a')}"${st}/>${shine(26, 12, 8, 2.5, 0.6)}`,
   'round-rug': (c) =>

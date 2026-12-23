@@ -12,9 +12,11 @@ import { FLAVORS, flavorFor, type TimeOfDay } from '@/art/flavors';
 import { roomSvg } from '@/art/town-art';
 import { ActorView, type ActorHooks } from '@/components/town/actor-view';
 import { Balloon, ChatMenu, EmoteMenu, PlaceWindow, StartMenu, TASKBAR_H, Taskbar, type StartItem } from '@/components/town/town-ui';
+import type { EmoteId } from '@/constants/chat-phrases';
 import { ResidentCard } from '@/components/resident-card';
 import { useTimeOfDay } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { useSocial } from '@/lib/social';
 import { dayKey } from '@/lib/daily-logic';
 import { useGame } from '@/lib/game-store';
 import { currentParty } from '@/lib/party-logic';
@@ -56,7 +58,8 @@ function clockText(d: Date) {
 export default function TownScreen() {
   const router = useRouter();
   const routeExists = useRouteExists();
-  const { player, signOut } = useAuth();
+  const { player } = useAuth();
+  const { alerts, isStaff } = useSocial();
   const { coins, avatar } = useGame();
   const life = useTownLife();
   const { width: W, height: H } = useWindowDimensions();
@@ -284,7 +287,7 @@ export default function TownScreen() {
           return;
         }
         engine.say(me, 'Hi!');
-        presence.say('Hi!');
+        presence.say('Hi!').catch(() => {});
         if (who.id.startsWith('r:')) {
           const r = resident(who.id.slice(2));
           if (r) {
@@ -320,9 +323,11 @@ export default function TownScreen() {
     const f = CHAT_FACE[text];
     if (f) engine.setFace(me, f, 1800);
     engine.react('say', text);
-    presence.say(text);
+    presence.say(text).then((err) => {
+      if (err) setTip({ title: "Your message wasn't sent", body: err });
+    });
   };
-  const emote = (id: string) => {
+  const emote = (id: EmoteId) => {
     const me = engine.me;
     setMenu(null);
     if (!me) return;
@@ -353,15 +358,24 @@ export default function TownScreen() {
     { label: 'Sticker Book', onPress: () => openRoute('/stickers') },
     { label: life.bloop ? `Your Bloop: ${life.bloop.name}` : 'Adopt a Bloop', onPress: () => openRoute('/bloop') },
     { label: 'Town Mystery', onPress: () => openRoute('/mystery') },
-    ...(['/friends', '/mailbox', '/room-of-the-month', '/rules'] as const)
-      .filter((h) => routeExists(h))
-      .map((h) => ({ label: { '/friends': 'Friends', '/mailbox': 'Mailbox', '/room-of-the-month': 'Room of the Month', '/rules': 'Town Rules' }[h], onPress: () => openRoute(h) })),
+    ...(
+      [
+        ['/friends', 'Friends', alerts.requests ? `${alerts.requests} new friend request${alerts.requests === 1 ? '' : 's'}` : 'Chat and see who is online'],
+        ['/mailbox', 'Mailbox', alerts.postcards ? `${alerts.postcards} new postcard${alerts.postcards === 1 ? '' : 's'}` : undefined],
+        ['/duel', 'Games with Friends', alerts.games ? `${alerts.games} waiting for you` : 'Score races'],
+        ['/room-of-the-month', 'Room of the Month', undefined],
+        ['/settings', 'Settings & Safety', 'Room privacy, blocks, account'],
+        ['/rules', 'Town Rules', undefined],
+        ...(isStaff ? ([['/mod', 'Moderator Desk', undefined]] as const) : []),
+      ] as const
+    )
+      .filter(([h]) => routeExists(h))
+      .map(([h, label, sub]) => ({ label, sub, onPress: () => openRoute(h) })),
     {
       label: `Time of day: ${timeOverride === 'auto' ? 'Use my clock' : timeOverride}`,
       sub: 'Tap to preview other times',
       onPress: () => setTimeOverride((t) => TIME_CYCLE[(TIME_CYCLE.indexOf(t) + 1) % TIME_CYCLE.length]),
     },
-    { label: 'Sign out', onPress: signOut },
   ];
 
   const flavor = flavorFor(time, room);
@@ -444,6 +458,7 @@ export default function TownScreen() {
       )}
 
       <Taskbar
+        badge={alerts.total}
         open={menu}
         onToggle={(m) => setMenu((cur) => (cur === m ? null : m))}
         onWave={wave}

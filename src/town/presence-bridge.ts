@@ -1,34 +1,21 @@
 /**
- * Where the town screen meets other players. The friends-and-safety update fills
- * this in with live presence (src/lib/presence.tsx); until then the town shows no
- * other players and these calls do nothing.
+ * Where the town screen meets other players: a thin layer over live presence
+ * (src/lib/presence.tsx), so the town only deals in its own room ids and shapes.
  */
-import type { Avatar } from '@/lib/game-store';
+import type { EmoteId } from '@/constants/chat-phrases';
+import { useTownPresence, type TownBuddy } from '@/lib/presence';
 import type { RoomId } from '@/town/rooms';
 
-export type OtherBuddy = {
-  id: string;
-  name: string;
-  avatar: Avatar;
-  /** Scene position, 640 x 360. */
-  x: number;
-  y: number;
-  /** The phrase they last said, if it's still showing. */
-  say?: string;
-  /** The emote they last sent. */
-  emote?: string;
-};
+export type OtherBuddy = TownBuddy;
 
 export type TownPresence = {
   others: OtherBuddy[];
   moveTo(x: number, y: number): void;
-  say(text: string): void;
-  emote(name: string): void;
+  /** Says a preset phrase. Resolves to an error to show (for example when muted), or null. */
+  say(text: string): Promise<string | null>;
+  emote(name: EmoteId): void;
 };
 
-const NONE: OtherBuddy[] = [];
-
 export function useTownPresenceBridge(room: RoomId): TownPresence {
-  void room;
-  return { others: NONE, moveTo: () => {}, say: () => {}, emote: () => {} };
+  return useTownPresence(`town:${room}`);
 }

@@ -8,6 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { issueFor } from '@/lib/bulletin-logic';
+import { LinkRow } from '@/components/social-ui';
+import { useSocial } from '@/lib/social';
 
 const RULES = [
   'Be kind. No bullying, hate or harassment.',
@@ -51,18 +53,27 @@ function Bulletin() {
 }
 
 export default function TownHallScreen() {
+  const { isStaff, demo } = useSocial();
   return (
     <PlaceScreen title="Town Hall" color="#7A8CE0" visit="visit:town-hall">
       <Bulletin />
       <Link href="/mystery" asChild>
         <Button label="Open this month's mystery case file" variant="secondary" />
       </Link>
+      <LinkRow href="/room-of-the-month" label="🏆 Room of the Month" detail="This month's most sparkly rooms" />
+      {isStaff && (
+        <LinkRow href="/mod" label="🛡️ Moderator Desk" detail={demo ? 'Demo preview' : 'Reports and invites'} />
+      )}
       <ThemedText type="smallBold">Town rules</ThemedText>
       {RULES.map((rule, i) => (
         <ThemedText key={rule}>
           {i + 1}. {rule}
         </ThemedText>
       ))}
+      <LinkRow href="/rules" label="Read the full Town Rules" />
+      <LinkRow href="/privacy" label="Privacy Notice" />
+      <LinkRow href="/terms" label="Terms of Use" />
+      <LinkRow href="/settings" label="Settings & Safety" detail="Room privacy, blocked players, delete account" />
     </PlaceScreen>
   );
 }

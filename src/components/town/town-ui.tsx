@@ -8,7 +8,7 @@ import { emoteIcon, orbIcon } from '@/art/emotes';
 import { TIME_NAMES, type TimeOfDay } from '@/art/flavors';
 import { GlassWindow, GlossButton } from '@/components/aero';
 import { useTheme } from '@/hooks/use-theme';
-import { CHAT_PHRASES, FEELING_IDS, MOVE_IDS } from '@/constants/chat-phrases';
+import { CHAT_PHRASES, FEELING_IDS, MOVE_IDS, type EmoteId } from '@/constants/chat-phrases';
 import { FEEL, MOVES } from '@/town/moves';
 import { ROOM_ORDER, ROOMS, type RoomId } from '@/town/rooms';
 
@@ -24,6 +24,8 @@ function TaskButton({ icon, label, onPress, active, compact }: { icon: ReactNode
 }
 
 type TaskbarProps = {
+  /** New friend requests, postcards and games, shown on the orb. */
+  badge?: number;
   open: string | null;
   onToggle: (menu: 'start' | 'chat' | 'emotes') => void;
   onWave: () => void;
@@ -36,13 +38,18 @@ type TaskbarProps = {
   padRight: number;
 };
 
-export function Taskbar({ open, onToggle, onWave, coins, clock, time, food, compact, padLeft, padRight }: TaskbarProps) {
+export function Taskbar({ badge = 0, open, onToggle, onWave, coins, clock, time, food, compact, padLeft, padRight }: TaskbarProps) {
   return (
     <LinearGradient colors={['#3c648cc0', '#142d4be0', '#0a1c32f2']} locations={[0, 0.45, 1]} style={[styles.taskbar, { paddingLeft: 4 + padLeft, paddingRight: 8 + padRight }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Start menu and town map" accessibilityState={{ expanded: open === 'start' }} onPress={() => onToggle('start')}>
         <LinearGradient colors={['#bff6ff', '#2aa8f0', '#0a5fc8', '#062e6a']} locations={[0, 0.38, 0.7, 1]} style={[styles.orb, open === 'start' && styles.orbOn]}>
           <SvgXml xml={orbIcon()} width={22} height={22} />
         </LinearGradient>
+        {badge > 0 && (
+          <View style={styles.badge} accessibilityLabel={`${badge} new`}>
+            <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+          </View>
+        )}
       </Pressable>
       <TaskButton icon={<Text style={styles.tIcon}>💬</Text>} label="Chat" onPress={() => onToggle('chat')} active={open === 'chat'} compact={compact} />
       <TaskButton icon={<SvgXml xml={emoteIcon('smile')} width={18} height={18} />} label="Emotes" onPress={() => onToggle('emotes')} active={open === 'emotes'} compact={compact} />
@@ -87,7 +94,7 @@ export function ChatMenu({ onSay, left }: { onSay: (text: string) => void; left?
   );
 }
 
-function EmoteGrid({ ids, names, onPick }: { ids: readonly string[]; names: Record<string, { name: string }>; onPick: (id: string) => void }) {
+function EmoteGrid({ ids, names, onPick }: { ids: readonly EmoteId[]; names: Record<string, { name: string }>; onPick: (id: EmoteId) => void }) {
   return (
     <View style={styles.emos}>
       {ids.map((id) => (
@@ -102,7 +109,7 @@ function EmoteGrid({ ids, names, onPick }: { ids: readonly string[]; names: Reco
   );
 }
 
-export function EmoteMenu({ onPick, left }: { onPick: (id: string) => void; left?: number }) {
+export function EmoteMenu({ onPick, left }: { onPick: (id: EmoteId) => void; left?: number }) {
   return (
     <PopMenu title="Feelings" wide left={left}>
       <EmoteGrid ids={FEELING_IDS} names={FEEL} onPick={onPick} />
@@ -190,6 +197,8 @@ export function Balloon({ title, body, onClose, right }: { title: string; body: 
 const styles = StyleSheet.create({
   taskbar: { height: TASKBAR_H, flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: '#ffffff59' },
   orb: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#000000aa', marginRight: 4 },
+  badge: { position: 'absolute', top: -3, right: 0, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#e0402c', borderWidth: 1.5, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#ffffff', fontSize: 11, fontWeight: 800 },
   orbOn: { shadowColor: '#8ce6ff', shadowOpacity: 1, shadowRadius: 10, elevation: 8, borderColor: '#bff6ff' },
   tbtn: { height: 34, paddingHorizontal: 10, borderRadius: 4, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'transparent' },
   tbtnOn: { borderColor: '#ffffff66', backgroundColor: '#8cdcff40' },

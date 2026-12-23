@@ -81,6 +81,8 @@ export const CATALOG: CatalogItem[] = [
   { slug: 'glow-ghost', name: 'Friendly Glow Ghost', category: 'furniture', price: 0, emoji: '👻', party: true },
   { slug: 'aurora-lamp', name: 'Aurora Lamp', category: 'furniture', price: 0, emoji: '🌌', party: true },
   { slug: 'y2k-party-hat', name: 'Y2K Party Hat', category: 'clothing', price: 0, emoji: '🥳', slot: 'hat', party: true, art: { hat: 'party', color: '#9b5de5' } },
+  // Prize for last month's Room of the Month. Never sold.
+  { slug: 'room-trophy', name: 'Golden Lava Lamp Trophy', category: 'furniture', price: 0, emoji: '🏆', party: true },
 ];
 
 export const COLLECTIONS = ['Y2K Chrome', 'Mall Hangout', 'Skate Park', 'Sleepover'];
