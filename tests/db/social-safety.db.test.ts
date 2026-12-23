@@ -174,8 +174,10 @@ test('room privacy, visits, sparkles and Room of the Month', async () => {
     { voter_id: ana.id, owner_id: cat.id, month },
   ]);
   const standings = await rpc(ana, 'room_standings', { p_month: month });
-  assert.equal(standings[0].owner_id, ben.id);
-  assert.equal(standings[0].sparkles, 2);
+  // Earlier test runs may have left rooms in the standings too, so look for Ben's row.
+  const bens = standings.find((r: { owner_id: string }) => r.owner_id === ben.id);
+  assert.equal(bens.sparkles, 2);
+  assert.equal(bens.sparkles, Math.max(...standings.map((r: { sparkles: number }) => r.sparkles)));
   await assert.rejects(rpc(cat, 'claim_room_trophy'), /Only last month/);
   assert.ok(await rpc(ben, 'claim_room_trophy'));
   await assert.rejects(rpc(ben, 'claim_room_trophy'), /already/);

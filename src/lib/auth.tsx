@@ -9,11 +9,20 @@ export type Player = {
   coins: number;
 };
 
+export type SignUpDetails = {
+  email: string;
+  password: string;
+  username: string;
+  birthdate: string;
+  inviteCode: string;
+  agreedToRules: boolean;
+};
+
 type AuthState = {
   loading: boolean;
   player: Player | null;
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (email: string, password: string, username: string, birthdate: string) => Promise<string | null>;
+  signUp: (details: SignUpDetails) => Promise<string | null>;
   startDemo: (username: string) => void;
   signOut: () => Promise<void>;
 };
@@ -24,11 +33,7 @@ const STARTING_COINS = 100;
 
 async function loadPlayer(session: Session): Promise<Player | null> {
   if (!supabase) return null;
-  const { data } = await supabase
-    .from('profiles')
-    .select('id, username, coins')
-    .eq('id', session.user.id)
-    .single();
+  const { data } = await supabase.from('profiles').select('id, username, coins').eq('id', session.user.id).single();
   return data;
 }
 
@@ -60,14 +65,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return error?.message ?? null;
     },
-    async signUp(email, password, username, birthdate) {
+    async signUp({ email, password, username, birthdate, inviteCode, agreedToRules }) {
       if (!supabase) return 'No server is set up yet. Use demo mode for now.';
-      // The database re-checks the age and username when it creates the profile.
+      // Clear messages first. The database checks all of this again when it creates the profile.
+      const [available, codeOk] = await Promise.all([
+        supabase.rpc('username_available', { p_username: username }),
+        supabase.rpc('check_invite_code', { p_code: inviteCode }),
+      ]);
+      if (available.data === false) return 'That username is taken. Try another one.';
+      if (codeOk.data === false)
+        return "That invite code doesn't work. Check it, or ask whoever invited you for a new one.";
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username, birthdate } },
+        options: { data: { username, birthdate, invite_code: inviteCode, agreed_to_rules: agreedToRules } },
       });
+      if (error?.message.includes('Database error')) {
+        return "Couldn't create the account. Check your username, birth date and invite code.";
+      }
       return error?.message ?? null;
     },
     startDemo(username) {
