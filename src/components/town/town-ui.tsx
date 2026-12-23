@@ -10,7 +10,8 @@ import { GlassWindow, GlossButton } from '@/components/aero';
 import { useTheme } from '@/hooks/use-theme';
 import { CHAT_PHRASES, FEELING_IDS, MOVE_IDS, type EmoteId } from '@/constants/chat-phrases';
 import { FEEL, MOVES } from '@/town/moves';
-import { ROOM_ORDER, ROOMS, type RoomId } from '@/town/rooms';
+import { townMapSvg } from '@/art/town-art';
+import { MAP_SPOTS, ROOM_ORDER, ROOMS, type RoomId } from '@/town/rooms';
 
 export const TASKBAR_H = 46;
 
@@ -121,7 +122,8 @@ export function EmoteMenu({ onPick, left }: { onPick: (id: EmoteId) => void; lef
 
 export type StartItem = { label: string; sub?: string; onPress: () => void };
 
-const NODE_COLORS = ['#ff5fa2', '#2a9cff', '#ff9a1f', '#4cc21d', '#9b5de5', '#16b8c8'];
+const MAP_XML = townMapSvg(MAP_SPOTS);
+const NODE_COLORS = ['#16b8c8', '#2a9cff', '#9b5de5', '#4cc21d', '#ff9a1f', '#ff5fa2', '#ffc61a', '#2fae4f', '#e0402c', '#5a6b8c'];
 
 /** The start menu: shortcuts on the left, the town map on the right. */
 export function StartMenu({ items, here, onTravel, left }: { items: StartItem[]; here: RoomId; onTravel: (room: RoomId) => void; left?: number }) {
@@ -138,21 +140,31 @@ export function StartMenu({ items, here, onTravel, left }: { items: StartItem[];
           ))}
         </ScrollView>
         <View style={styles.mapBox}>
-          <Text style={styles.popTitle}>Town map: tap to go there</Text>
-          <LinearGradient colors={['#dff6ff', '#c8f0c0']} style={styles.map}>
-            <View style={styles.mapRoad} />
-            {ROOM_ORDER.map((id, i) => (
-              <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${ROOMS[id].name}${id === here ? ', you are here' : ''}`} onPress={() => onTravel(id)} style={styles.node}>
-                <Text style={styles.here}>{id === here ? '★ You' : ' '}</Text>
-                <LinearGradient colors={[NODE_COLORS[i] + '99', NODE_COLORS[i], NODE_COLORS[i]]} style={[styles.nodeDot, id === here && styles.nodeHere]}>
-                  <View style={styles.nodeShine} />
-                </LinearGradient>
-                <Text style={styles.nodeName} numberOfLines={2}>
-                  {ROOMS[id].name}
-                </Text>
-              </Pressable>
-            ))}
-          </LinearGradient>
+          <Text style={styles.popTitle}>Town map: from the beach to the mountain</Text>
+          <View style={styles.map}>
+            <SvgXml xml={MAP_XML} width="100%" height="100%" style={StyleSheet.absoluteFill} />
+            {ROOM_ORDER.map((id, i) => {
+              const spot = MAP_SPOTS[id];
+              const col = NODE_COLORS[i % NODE_COLORS.length];
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ROOMS[id].name}${id === here ? ', you are here' : ''}`}
+                  onPress={() => onTravel(id)}
+                  hitSlop={4}
+                  style={[styles.node, { left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }]}>
+                  <LinearGradient colors={[col + '99', col, col]} style={[styles.nodeDot, id === here && styles.nodeHere]}>
+                    <View style={styles.nodeShine} />
+                  </LinearGradient>
+                  <Text style={[styles.nodeName, id === here && styles.nodeNameHere]} numberOfLines={1}>
+                    {id === here ? '★ ' : ''}
+                    {ROOMS[id].name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </View>
     </View>
@@ -226,14 +238,13 @@ const styles = StyleSheet.create({
   startCols: { flexDirection: 'row', gap: 6 },
   startList: { width: 190, maxHeight: 284 },
   mapBox: { flex: 1 },
-  map: { borderRadius: 8, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start', paddingVertical: 8, paddingHorizontal: 4, minHeight: 130 },
-  mapRoad: { position: 'absolute', left: 20, right: 20, top: 52, height: 8, borderRadius: 4, backgroundColor: '#ffffff' },
-  node: { alignItems: 'center', width: 50 },
-  here: { fontSize: 10, color: '#14304d', height: 14 },
-  nodeDot: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: '#ffffff', marginTop: 4 },
+  map: { borderRadius: 8, overflow: 'hidden', aspectRatio: 2, width: '100%' },
+  node: { position: 'absolute', width: 70, marginLeft: -35, marginTop: -9, alignItems: 'center' },
+  nodeDot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: '#ffffff' },
   nodeHere: { borderColor: '#ffd23f', borderWidth: 3 },
-  nodeShine: { position: 'absolute', top: 3, left: 6, width: 16, height: 9, borderRadius: 5, backgroundColor: '#ffffff99' },
-  nodeName: { fontSize: 10, color: '#14304d', textAlign: 'center', marginTop: 4 },
+  nodeShine: { position: 'absolute', top: 2, left: 3, width: 8, height: 5, borderRadius: 3, backgroundColor: '#ffffff99' },
+  nodeName: { fontSize: 9, fontWeight: 700, color: '#14304d', textAlign: 'center', marginTop: 1, paddingHorizontal: 3, borderRadius: 4, backgroundColor: '#ffffffcc', overflow: 'hidden' },
+  nodeNameHere: { backgroundColor: '#ffd23f' },
   overlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: TASKBAR_H, alignItems: 'center', justifyContent: 'center', padding: 8, backgroundColor: '#00143230', zIndex: 30 },
   placeWin: { width: 460, maxWidth: '100%', maxHeight: '100%' },
   placeBody: { gap: 10 },

@@ -2,9 +2,9 @@
  * Draws each town area as one SVG: sky, hills, ground and glossy 2000s buildings.
  * Ported from the Town Walkabout mock-up.
  */
-import { Ctx, D, L, OUT, rng, shine, st, star, svgDoc } from '@/art/kit';
+import { Ctx, D, L, OUT, mix, rng, shine, st, star, svgDoc } from '@/art/kit';
 import { FLAVORS, type Flavor, type FlavorId } from '@/art/flavors';
-import { BASE, ROOMS, SCENE_H, SCENE_W, exitRect, type Building, type RoomId } from '@/town/rooms';
+import { BASE, ROOM_ORDER, ROOMS, SCENE_H, SCENE_W, exitRect, type Building, type RoomId } from '@/town/rooms';
 
 const FONT = 'Verdana, sans-serif';
 
@@ -342,6 +342,109 @@ const B: Record<Building['kind'], Draw> = {
     g += chromeSign(c, v, x, top - 52, 54, 14, v.btn1, 'Lifeguard', 13);
     return g;
   },
+  lighthouse(c, v, b) {
+    const P = c.P, x = b.x, top = BASE - 170, bw = 46, tw = 30;
+    let g = shadowE(x, 70);
+    g += `<path d="M${x - bw / 2} ${BASE} L${x - tw / 2} ${top} H${x + tw / 2} L${x + bw / 2} ${BASE} Z" fill="${P(v.dark ? '#c8d6f0' : '#ffffff')}"${st}/>`;
+    for (let i = 0; i < 3; i++) {
+      const y1 = top + 22 + i * 50, y2 = y1 + 22;
+      const f = (y: number) => tw / 2 + ((bw - tw) / 2) * ((y - top) / (BASE - top));
+      g += `<path d="M${x - f(y1)} ${y1} H${x + f(y1)} L${x + f(y2)} ${y2} H${x - f(y2)} Z" fill="${P('#ff3b4e')}"/>`;
+    }
+    g += win(c, v, x - 6, top + 58, 12, 16, { r: 6 });
+    g += door(c, v, x, 16, 28, '#2a9cff', { arch: true });
+    g += `<rect x="${x - 24}" y="${top - 6}" width="48" height="8" rx="3" fill="${P('#5a6b8c')}"${st}/>`;
+    g += `<rect x="${x - 14}" y="${top - 30}" width="28" height="24" rx="4" fill="${P(v.dark ? '#ffd86a' : '#bff0ff')}"${st}/>`;
+    if (v.dark) g += `<path d="M${x} ${top - 18} L${x - 140} ${top - 50} L${x - 140} ${top + 10} Z M${x} ${top - 18} L${x + 140} ${top - 50} L${x + 140} ${top + 10} Z" fill="#fff6c0" opacity=".18"/>`;
+    g += `<path d="M${x - 18} ${top - 30} Q${x} ${top - 52} ${x + 18} ${top - 30} Z" fill="${P('#ff3b4e')}"${st}/>${shine(x - 6, top - 22, 5, 7, 0.7)}`;
+    g += shine(x - 8, top + 40, 4, 40, 0.35);
+    return g;
+  },
+  icecream(c, v, b) {
+    const P = c.P, R = c.R, x = b.x, w = 110, l = x - w / 2, top = BASE - 62;
+    let g = shadowE(x, w);
+    g += `<circle cx="${l + 18}" cy="${BASE - 6}" r="10" fill="${R('#5a6b8c')}"${st}/><circle cx="${l + w - 18}" cy="${BASE - 6}" r="10" fill="${R('#5a6b8c')}"${st}/>`;
+    g += `<rect x="${l}" y="${top}" width="${w}" height="50" rx="10" fill="${P('#9fe0ff')}"${st}/><rect x="${l + 8}" y="${top + 10}" width="${w - 16}" height="22" rx="6" fill="${P('#ffffff')}"/>`;
+    g += ['#ff9ad0', '#fff2b0', '#b8f0c8', '#c9a6ff'].map((col, i) => `<circle cx="${l + 22 + i * 22}" cy="${top + 21}" r="8" fill="${R(col)}"/>`).join('');
+    g += `<path d="M${l + 6} ${top} V${top - 54} M${l + w - 6} ${top} V${top - 54}" stroke="#8a97a8" stroke-width="3"/>`;
+    g += `<path d="M${l - 14} ${top - 52} Q${x} ${top - 92} ${l + w + 14} ${top - 52} Z" fill="${P('#ff5fa2')}"${st}/>` + [0, 1, 2, 3].map((i) => `<path d="M${l - 14 + i * 36 + 18} ${top - 52} Q${l - 4 + i * 36 + 18} ${top - 78} ${l + 4 + i * 36 + 18} ${top - 52} Z" fill="#ffffff" opacity=".75"/>`).join('');
+    g += `<g transform="translate(${x + 70} ${BASE - 70})"><path d="M-9 0 L0 26 L9 0 Z" fill="${P('#e8b47a')}"${st}/><circle cy="-6" r="11" fill="${R('#ff9ad0')}"${st}/><circle cy="-18" r="9" fill="${R('#fff2b0')}"${st}/><path d="${star(0, -30, 4)}" fill="#ff3b4e"/></g>`;
+    g += chromeSign(c, v, x, top - 100, 48, 12, '#ff5fa2', 'Ice Cream', 11);
+    return g;
+  },
+  cabin(c, v, b) {
+    const P = c.P, x = b.x, w = 136, h = 74, l = x - w / 2, top = BASE - h, d = 12;
+    let g = shadowE(x, w);
+    const log = v.dark ? '#a8845a' : '#c8884a';
+    g += sideFace(c, l + w, top, BASE, d, log);
+    g += `<rect x="${l}" y="${top}" width="${w}" height="${h}" rx="4" fill="${P(log)}"${st}/>`;
+    for (let yy = top + 10; yy < BASE; yy += 10) g += `<path d="M${l + 2} ${yy} H${l + w - 2}" stroke="${D(log, 0.25)}" stroke-width="2"/><circle cx="${l + 4}" cy="${yy - 5}" r="4" fill="${P(L(log, 0.2))}" stroke="${D(log, 0.3)}"/>`;
+    g += `<path d="M${l - 14} ${top + 4} L${x} ${top - 44} L${l + w + 14} ${top + 4} Z" fill="${P('#2fae4f')}"${st}/>${shine(x - 22, top - 20, 18, 5, 0.5, -34)}`;
+    g += `<rect x="${l + w * 0.7}" y="${top - 44}" width="14" height="28" fill="${P('#8a97a8')}"${st}/>`;
+    g += win(c, v, l + 14, top + 18, 30, 24, { cross: true, sill: true, curtain: '#ffd23f' });
+    g += door(c, v, x + 26, 24, 44, '#7a4a20');
+    g += `<g transform="translate(${l + 20} ${BASE - 4})"><rect x="-2" y="-36" width="4" height="36" fill="#7a5230"/><rect x="-26" y="-50" width="52" height="18" rx="4" fill="${P('#2fae4f')}"${st}/><text y="-37" text-anchor="middle" font-family="${FONT}" font-size="9" font-weight="700" fill="#fff">Ranger</text></g>`;
+    return g;
+  },
+  campfire(c, v, b) {
+    const P = c.P, R = c.R, x = b.x;
+    let g = `<ellipse cx="${x}" cy="${BASE + 6}" rx="${v.dark ? 120 : 70}" ry="${v.dark ? 30 : 14}" fill="#ffb84a" opacity="${v.dark ? 0.25 : 0.15}"/>`;
+    g += [-56, 56].map((dx) => `<rect x="${x + dx - 30}" y="${BASE - 10}" width="60" height="14" rx="7" fill="${P('#a86a3a')}"${st}/><circle cx="${x + dx - 30}" cy="${BASE - 3}" r="7" fill="${P('#e8b47a')}"${st}/>`).join('');
+    g += Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return `<circle cx="${(x + Math.cos(a) * 22).toFixed(1)}" cy="${(BASE + Math.sin(a) * 6).toFixed(1)}" r="5" fill="${R('#a8b4c4')}"/>`; }).join('');
+    g += `<path d="M${x - 16} ${BASE} L${x + 16} ${BASE - 8} M${x + 16} ${BASE} L${x - 16} ${BASE - 8}" stroke="#7a4a20" stroke-width="5" stroke-linecap="round"/>`;
+    g += `<path d="M${x - 14} ${BASE - 4} Q${x - 18} ${BASE - 28} ${x - 4} ${BASE - 44} Q${x - 2} ${BASE - 30} ${x + 4} ${BASE - 36} Q${x + 18} ${BASE - 22} ${x + 14} ${BASE - 4} Z" fill="${P('#ff7a1f')}"/><path d="M${x - 7} ${BASE - 4} Q${x - 8} ${BASE - 18} ${x} ${BASE - 28} Q${x + 9} ${BASE - 16} ${x + 7} ${BASE - 4} Z" fill="${P('#ffd23f')}"/>`;
+    g += `<path d="M${x + 40} ${BASE - 30} L${x + 6} ${BASE - 20}" stroke="#c8d2de" stroke-width="2"/><ellipse cx="${x + 4}" cy="${BASE - 20}" rx="5" ry="4" fill="#ffffff" stroke="#e8b47a"/>`;
+    return g;
+  },
+  lodge(c, v, b) {
+    const P = c.P, x = b.x, w = 170, h = 90, l = x - w / 2, top = BASE - h, d = 14;
+    const wood = v.dark ? '#a8845a' : '#b8743a';
+    let g = shadowE(x, w);
+    g += sideFace(c, l + w, top, BASE, d, wood);
+    g += `<rect x="${l}" y="${top}" width="${w}" height="${h}" rx="4" fill="${P(wood)}"${st}/>`;
+    for (let xx = l + 12; xx < l + w; xx += 12) g += `<path d="M${xx} ${top + 2} V${BASE - 2}" stroke="${D(wood, 0.2)}" stroke-width="1.5"/>`;
+    g += `<rect x="${l + 12}" y="${top - 70}" width="18" height="60" fill="${P('#a8b4c4')}"${st}/>`;
+    g += `<path d="M${l - 18} ${top + 6} L${x} ${top - 62} L${l + w + 18} ${top + 6} Z" fill="${P('#e0402c')}"${st}/><path d="M${l - 18} ${top + 6} L${x} ${top - 62} L${l + w + 18} ${top + 6} L${l + w + 6} ${top + 6} L${x} ${top - 50} L${l - 6} ${top + 6} Z" fill="#ffffff"/>`;
+    g += `<path d="M${x - 40} ${top - 34} Q${x} ${top - 72} ${x + 40} ${top - 34}" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".95"/>`;
+    g += win(c, v, x - 26, top - 30, 52, 26, { r: 12, frame: '#ffffff', inner: `<circle cx="${x}" cy="${top - 10}" r="7" fill="#ff9a1f" opacity=".7"/>` });
+    g += win(c, v, l + 14, top + 22, 34, 30, { cross: true, sill: true });
+    g += win(c, v, l + w - 48, top + 22, 34, 30, { cross: true, sill: true });
+    g += door(c, v, x, 34, 50, '#7a4a20', { double: true });
+    g += chromeSign(c, v, x, top - 84, 50, 13, '#e0402c', 'Ski Lodge', 12);
+    g += `<g transform="translate(${l + w + 30} ${BASE})"><path d="M-6 0 L-2 -60 M6 0 L2 -60" stroke="#ff3b4e" stroke-width="4" stroke-linecap="round"/><path d="M-14 -46 L14 -50" stroke="#2a9cff" stroke-width="3" stroke-linecap="round"/></g>`;
+    return g;
+  },
+  skishop(c, v, b) {
+    const P = c.P, x = b.x, w = 130, h = 80, l = x - w / 2, top = BASE - h, d = 12;
+    let g = shadowE(x, w);
+    const wall = v.dark ? '#c8d6f0' : '#eaf6ff';
+    g += sideFace(c, l + w, top, BASE, d, wall);
+    g += `<rect x="${l}" y="${top}" width="${w}" height="${h}" rx="5" fill="${P(wall)}"${st}/>`;
+    g += roofTop(c, l, l + w, top, d, '#2a9cff');
+    g += `<path d="M${l - 4} ${top} Q${l + 20} ${top + 10} ${l + 40} ${top} Q${l + 64} ${top + 12} ${l + 88} ${top} Q${l + 110} ${top + 10} ${l + w + 4} ${top}" fill="#ffffff" stroke="#c8e6ff"/>`;
+    g += awning(c, l + 6, top + 14, w - 12, '#2a9cff');
+    g += win(c, v, l + 10, top + 32, 52, 34, { r: 4, inner: `<path d="M${l + 20} ${top + 62} l10 -24 l10 24 Z" fill="#ff7a59"/><circle cx="${l + 48}" cy="${top + 50}" r="8" fill="#9b5de5"/>` });
+    g += door(c, v, l + w - 30, 26, 46, '#2a9cff', { glass: true });
+    g += chromeSign(c, v, x, top - 22, 50, 13, '#2a9cff', 'Snow Gear', 12);
+    return g;
+  },
+  sled(c, v, b) {
+    const P = c.P, x = b.x;
+    let g = `<path d="M${x - 120} ${BASE - 90} Q${x - 40} ${BASE - 80} ${x} ${BASE - 30} T${x + 120} ${BASE + 4}" stroke="#bfe6ff" stroke-width="40" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    g += `<path d="M${x - 120} ${BASE - 90} Q${x - 40} ${BASE - 80} ${x} ${BASE - 30} T${x + 120} ${BASE + 4}" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 8" fill="none"/>`;
+    g += `<g transform="translate(${x - 96} ${BASE - 88})"><path d="M-20 0 H20 Q28 0 28 -8" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-20" y="-12" width="40" height="9" rx="4" fill="${P('#ff3b4e')}"${st}/></g>`;
+    g += `<g transform="translate(${x + 76} ${BASE - 46})"><path d="M0 0 V46" stroke="#5a6b8c" stroke-width="3"/><path d="M0 0 H34 L26 9 L34 18 H0 Z" fill="${P('#ffd23f')}"${st}/><text x="14" y="13" text-anchor="middle" font-family="${FONT}" font-size="8" font-weight="700" fill="${D('#ffd23f', 0.5)}">GO!</text></g>`;
+    g += `<g transform="translate(${x - 30} ${BASE - 70})"><rect x="-34" y="-22" width="68" height="22" rx="11" fill="${P('#ffffff')}" stroke="#2a9cff" stroke-width="2.5"/><text y="-7" text-anchor="middle" font-family="${FONT}" font-size="10" font-weight="700" fill="#1a5fa8">Sled Run</text></g>`;
+    return g;
+  },
+  telescope(c, v, b) {
+    const P = c.P, R = c.R, x = b.x;
+    let g = shadowE(x, 40);
+    g += `<path d="M${x - 16} ${BASE} L${x} ${BASE - 40} L${x + 16} ${BASE} M${x} ${BASE - 40} V${BASE}" stroke="#5a6b8c" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+    g += `<g transform="translate(${x} ${BASE - 44}) rotate(-24)"><rect x="-30" y="-9" width="60" height="18" rx="7" fill="${P('#c8d2de')}"${st}/><rect x="22" y="-12" width="14" height="24" rx="5" fill="${P('#2a9cff')}"${st}/><circle cx="-30" cy="0" r="5" fill="${R('#ffd23f')}"/>${shine(0, -4, 20, 3, 0.7)}</g>`;
+    g += `<g transform="translate(${x + 54} ${BASE})"><path d="M0 0 V-90" stroke="#8a97a8" stroke-width="3"/><path d="M0 -90 Q16 -84 30 -90 V-66 Q16 -60 0 -66 Z" fill="${P('#ff5fa2')}"${st}/><path d="${star(15, -78, 6)}" fill="#ffffff"/></g>`;
+    return g;
+  },
   pier(c, v, b) {
     const P = c.P, x = b.x, l = x - 120;
     let g = '';
@@ -368,6 +471,35 @@ function exitSign(c: Ctx, v: Flavor, side: 'left' | 'right', label: string) {
   const dir = side === 'left' ? -1 : 1;
   void r;
   return `<rect x="${x}" y="255" width="${w}" height="26" rx="13" fill="${c.P(v.btn1)}" stroke="#fff" stroke-width="1.5"/>${shine(x + w * 0.4, 261, w * 0.3, 3, 0.55)}<path d="M${ax + (side === 'left' ? -4 : 4)} 268 l${-8 * dir} -7 v14 z" fill="#fff"/><text x="${x + w / 2 + (side === 'left' ? 6 : -6)}" y="272" text-anchor="middle" font-family="${FONT}" font-size="10" fill="#fff">${label}</text>`;
+}
+
+function pine(c: Ctx, v: Flavor, x: number, y: number, k: number, snow = false) {
+  const col = v.dark ? '#1f6a5a' : '#1f9a4a';
+  const layer = (w: number, dy: number) => `<path d="M${-w} ${dy} L0 ${dy - w * 1.3} L${w} ${dy} Z" fill="${c.P(col)}"${st}/>${snow ? `<path d="M${-w * 0.45} ${dy - w * 0.72} L0 ${dy - w * 1.3} L${w * 0.45} ${dy - w * 0.72} Q0 ${dy - w * 0.6} ${-w * 0.45} ${dy - w * 0.72} Z" fill="#ffffff"/>` : ''}`;
+  return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-4" y="-4" width="8" height="18" fill="${c.P('#7a5230')}"/>${layer(30, 0)}${layer(24, -22)}${layer(17, -42)}</g>`;
+}
+
+/** The mountain at the far end of town, seen from each area: closer the further you walk. */
+function farMountain(c: Ctx, v: Flavor, roomId: RoomId) {
+  const i = ROOM_ORDER.indexOf(roomId);
+  if (i < 0 || ROOMS[roomId].ground === 'snow') return '';
+  const k = 0.35 + (i / (ROOM_ORDER.length - 1)) * 0.75;
+  const rock = v.dark ? '#5a6aa0' : mix('#8fb4e0', 0.25, 255);
+  const cx = 470 + i * 8, base = 200, hgt = 150 * k, half = 220 * k;
+  const peak = `M${cx - half} ${base} L${cx - half * 0.3} ${base - hgt * 0.7} L${cx - half * 0.12} ${base - hgt * 0.62} L${cx} ${base - hgt} L${cx + half * 0.28} ${base - hgt * 0.66} L${cx + half * 0.45} ${base - hgt * 0.72} L${cx + half} ${base} Z`;
+  const cap = `M${cx - half * 0.2} ${base - hgt * 0.8} L${cx} ${base - hgt} L${cx + half * 0.2} ${base - hgt * 0.8} L${cx + half * 0.1} ${base - hgt * 0.74} L${cx} ${base - hgt * 0.82} L${cx - half * 0.1} ${base - hgt * 0.74} Z`;
+  return `<g opacity="${(0.55 + k * 0.35).toFixed(2)}"><path d="${peak}" fill="${c.P(rock)}"/><path d="${cap}" fill="#ffffff"/></g>`;
+}
+
+/** Big snowy peaks behind the Ski Village and the Mountain Top. */
+function snowPeaks(c: Ctx, v: Flavor, summit: boolean) {
+  const rock = v.dark ? '#4a5a90' : '#7fa6d8';
+  let g = '';
+  const pk = (cx: number, h: number, w: number, o: number) =>
+    `<g opacity="${o}"><path d="M${cx - w} 210 L${cx} ${210 - h} L${cx + w} 210 Z" fill="${c.P(rock)}"/><path d="M${cx - w * 0.32} ${210 - h * 0.68} L${cx} ${210 - h} L${cx + w * 0.32} ${210 - h * 0.68} L${cx + w * 0.14} ${210 - h * 0.6} L${cx} ${210 - h * 0.7} L${cx - w * 0.14} ${210 - h * 0.6} Z" fill="#ffffff"/></g>`;
+  if (summit) g += pk(-180, 120, 200, 0.7) + pk(820, 130, 220, 0.7) + pk(160, 70, 160, 0.6);
+  else g += pk(120, 120, 200, 0.75) + pk(470, 175, 240, 0.9) + pk(820, 110, 200, 0.7);
+  return g;
 }
 
 function floaters(v: Flavor, n: number, seed: number, id: string) {
@@ -411,8 +543,41 @@ export function roomSvg(roomId: RoomId, flavorId: FlavorId, viewX = 0, viewW: nu
   const cl = (x: number, y: number, k: number) =>
     `<g transform="translate(${x} ${y}) scale(${k})" opacity="${v.dark ? 0.5 : 1}"><ellipse cx="0" cy="0" rx="30" ry="17" fill="${P(v.cloud)}"/><ellipse cx="27" cy="-11" rx="24" ry="20" fill="${P(v.cloud)}"/><ellipse cx="52" cy="2" rx="25" ry="15" fill="${P(v.cloud)}"/></g>`;
   g += cl(60, 50, 0.9) + cl(300, 32, 0.7);
+  g += farMountain(c, v, roomId);
 
-  if (room.ground === 'sand') {
+  if (room.ground === 'snow') {
+    g += snowPeaks(c, v, roomId === 'summit');
+    const snow = v.dark ? '#c8d6f0' : '#f4faff';
+    g += `<path d="M-400 200 C-260 186 -120 190 0 200 C140 184 300 186 420 198 C540 186 700 184 1040 198 V360 H-400 Z" fill="${P(snow)}"/><path d="M-400 200 C-260 186 -120 190 0 200 C140 184 300 186 420 198 C540 186 700 184 1040 198" stroke="#ffffff" stroke-width="4" fill="none"/>`;
+    g += `<path d="M-400 ${BASE + 6} H1040 V${BASE + 26} H-400 Z" fill="${P(v.dark ? '#a8bce0' : '#dceeff')}"/>`;
+    const r = rng(21);
+    for (let i = 0; i < 30; i++) g += `<circle cx="${(r() * 1040 - 200).toFixed(0)}" cy="${(r() * 200).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#ffffff" opacity=".8"/>`;
+    g += pine(c, v, 30, 214, 0.8, true) + pine(c, v, 610, 212, 0.9, true) + pine(c, v, -80, 214, 0.9, true) + pine(c, v, 720, 214, 0.9, true) + pine(c, v, -170, 212, 0.7, true) + pine(c, v, 810, 212, 0.7, true);
+    if (roomId === 'summit') {
+      // Far below: the sea and the town's rooftops.
+      g += `<path d="M180 196 Q320 176 470 196 Z" fill="url(#${p}water)" opacity=".8"/>`;
+      g += [200, 232, 262, 300, 338, 372, 410, 440].map((hx, i) => `<rect x="${hx}" y="${186 - (i % 3) * 2}" width="9" height="7" fill="#ffffff" opacity=".9"/><path d="M${hx - 1} ${186 - (i % 3) * 2} l5.5 -5 l5.5 5 Z" fill="${['#ff5fa2', '#2a9cff', '#ffc61a', '#4cc21d'][i % 4]}"/>`).join('');
+    }
+  } else if (room.ground === 'planks') {
+    g += `<rect x="-400" y="170" width="1440" height="60" fill="url(#${p}water)"/><path d="M-400 172 H1040" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+    for (let i = 0; i < 10; i++) g += `<path d="M${i * 84 - 100} ${190 + (i % 3) * 10} q10 -6 20 0 q10 6 20 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`;
+    const wood = v.dark ? '#a8845a' : '#e0b07a';
+    g += `<rect x="-400" y="${BASE - 6}" width="1440" height="${SCENE_H - BASE + 6}" fill="${P(wood)}"/>`;
+    for (let y = BASE + 8; y < SCENE_H; y += 16) g += `<path d="M-400 ${y} H1040" stroke="${D(wood, 0.18)}" stroke-width="1.4"/>`;
+    for (let i = 0; i < 26; i++) g += `<path d="M${-400 + i * 58 + ((i % 2) * 29)} ${BASE - 6 + (i % 7) * 16} v16" stroke="${D(wood, 0.18)}" stroke-width="1.2"/>`;
+    g += `<path d="M-400 ${BASE - 6} H1040" stroke="#ffffff" stroke-width="3" opacity=".6"/>`;
+    for (let i = -4; i < 12; i++) g += `<rect x="${i * 80}" y="${BASE - 30}" width="5" height="26" fill="${P('#8a5a2a')}"/>`;
+    g += `<path d="M-400 ${BASE - 26} H1040" stroke="#8a5a2a" stroke-width="3"/><path d="M-400 ${BASE - 16} H1040" stroke="#8a5a2a" stroke-width="2"/>`;
+    g += palm(c, 290, 236, 0.75) + palm(c, -90, 240, 0.9) + palm(c, 730, 240, 0.9);
+  } else if (room.ground === 'forest') {
+    for (let i = 0; i < 14; i++) g += pine(c, v, -380 + i * 104, 196 - (i % 3) * 6, 0.9 + (i % 2) * 0.25);
+    g += `<rect x="-400" y="200" width="1440" height="160" fill="${P(v.dark ? '#2f6a3a' : '#3cae3a')}"/>`;
+    g += `<path d="M-400 ${BASE + 2} Q0 ${BASE - 10} 320 ${BASE + 4} T1040 ${BASE} V${BASE + 30} Q320 ${BASE + 40} -400 ${BASE + 28} Z" fill="${P(v.dark ? '#8a7a5a' : '#d9b48a')}"/>`;
+    const r = rng(31);
+    for (let i = 0; i < 16; i++) g += `<circle cx="${(r() * 640).toFixed(0)}" cy="${(270 + r() * 80).toFixed(0)}" r="${(2 + r() * 3).toFixed(1)}" fill="${['#ff5fa2', '#ffd23f', '#ffffff'][i % 3]}" opacity=".8"/>`;
+    g += pine(c, v, 290, 214, 0.7) + pine(c, v, 610, 220, 0.85) + pine(c, v, 20, 222, 0.8) + pine(c, v, -80, 220, 1) + pine(c, v, 720, 220, 1);
+    g += `<g transform="translate(560 300)"><ellipse rx="14" ry="5" fill="#000" opacity=".12"/><path d="M-10 0 Q-12 -14 0 -16 Q12 -14 10 0 Z" fill="${P('#ff3b4e')}"/><circle cx="-4" cy="-10" r="2" fill="#fff"/><circle cx="4" cy="-7" r="1.6" fill="#fff"/><rect x="-3" y="-2" width="6" height="6" fill="#fff6e0"/></g>`;
+  } else if (room.ground === 'sand') {
     // Sea on the horizon, then sand.
     g += `<rect x="-400" y="170" width="1440" height="50" fill="url(#${p}water)"/><path d="M-400 172 H1040" stroke="#fff" stroke-width="2" opacity=".7"/>`;
     for (let i = 0; i < 8; i++) g += `<path d="M${i * 84 + 10} ${188 + (i % 3) * 8} q10 -6 20 0 q10 6 20 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`;
@@ -435,8 +600,8 @@ export function roomSvg(roomId: RoomId, flavorId: FlavorId, viewX = 0, viewW: nu
     }
   }
   (TREES[roomId] ?? []).forEach(([x, y, k]) => (g += tree(c, v, x, y, k)));
-  if (room.ground !== 'sand') g += tree(c, v, -60, 210, 0.8) + tree(c, v, -150, 214, 0.65) + tree(c, v, 700, 210, 0.8) + tree(c, v, 790, 214, 0.65);
-  else g += palm(c, -80, 246, 0.9) + palm(c, 720, 246, 0.9);
+  if (room.ground !== 'sand' && room.ground !== 'snow' && room.ground !== 'planks' && room.ground !== 'forest') g += tree(c, v, -60, 210, 0.8) + tree(c, v, -150, 214, 0.65) + tree(c, v, 700, 210, 0.8) + tree(c, v, 790, 214, 0.65);
+  else if (room.ground === 'sand') g += palm(c, -80, 246, 0.9) + palm(c, 720, 246, 0.9);
   if (roomId === 'square') g += lamp(c, v, 222) + lamp(c, v, 425);
   if (roomId === 'main') g += lamp(c, v, 228);
   for (const b of room.buildings) g += B[b.kind](c, v, b);
@@ -453,4 +618,20 @@ export function roomSvg(roomId: RoomId, flavorId: FlavorId, viewX = 0, viewW: nu
     `<radialGradient id="${p}leaf" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d8ff9a"/><stop offset=".5" stop-color="#7ad61a"/><stop offset="1" stop-color="#3a9e10"/></radialGradient>`,
   );
   return svgDoc(`${viewX.toFixed(1)} 0 ${viewW.toFixed(1)} ${SCENE_H}`, c, g);
+}
+
+/** The town map: from the sea in the bottom left, up to the mountain in the top right. 300 x 150. */
+export function townMapSvg(spots: Record<RoomId, { x: number; y: number }>): string {
+  const c = new Ctx('m');
+  const P = c.P;
+  let g = `<rect width="300" height="150" fill="${P('#7ed36a')}"/>`;
+  g += `<path d="M0 90 Q40 96 60 120 Q76 140 120 150 H0 Z" fill="${P('#3fb4ff')}"/><path d="M0 84 Q46 90 66 116 Q84 138 130 150" stroke="#ffe8b0" stroke-width="9" fill="none"/>`;
+  for (let i = 0; i < 4; i++) g += `<path d="M${10 + i * 14} ${116 + i * 7} q4 -3 8 0 q4 3 8 0" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>`;
+  g += `<path d="M190 150 L246 0 H300 V150 Z" fill="${P('#2f9a4a')}" opacity=".9"/>`;
+  for (let i = 0; i < 9; i++) g += `<path d="M${200 + (i % 3) * 12 + Math.floor(i / 3) * 14} ${70 + (i % 3) * 18 - Math.floor(i / 3) * 6} l5 -11 l5 11 Z" fill="${P('#1f7a3a')}"/>`;
+  g += `<path d="M215 150 L262 18 L300 60 V150 Z" fill="${P('#8fb4e0')}"/><path d="M246 64 L262 18 L280 44 L270 48 L262 38 L254 60 Z" fill="#ffffff"/><path d="M222 150 C240 110 250 90 300 80 V150 Z" fill="#f4faff"/>`;
+  const pts = ROOM_ORDER.map((id) => `${(spots[id].x * 300).toFixed(0)} ${(spots[id].y * 150).toFixed(0)}`);
+  g += `<path d="M${pts.join(' L')}" stroke="#ffffff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="M${pts.join(' L')}" stroke="#d9b48a" stroke-width="2" fill="none" stroke-dasharray="3 4"/>`;
+  g += shine(70, 20, 50, 6, 0.3);
+  return svgDoc('0 0 300 150', c, g);
 }

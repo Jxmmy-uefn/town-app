@@ -23,7 +23,7 @@ import { currentParty } from '@/lib/party-logic';
 import { payoutFor } from '@/lib/rewards';
 import { supabase } from '@/lib/supabase';
 
-export type GameId = 'catch' | 'match3' | 'snack-job' | 'skate' | 'fishing';
+export type GameId = 'catch' | 'match3' | 'snack-job' | 'skate' | 'fishing' | 'sled';
 
 /** Coin bonuses from the Daily Loop. The server checks how often each can be claimed. */
 export type BonusKind = 'chore' | 'chores-bonus';

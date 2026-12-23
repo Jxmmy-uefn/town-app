@@ -176,11 +176,13 @@ export default function TownScreen() {
       setTimeout(() => {
         const y = engine.me?.y ?? 318;
         buildRoom(to, entryPoint(from, from ? y : 318));
+        engine.setBusy(false);
         fade.set(withTiming(1, { duration: 260 }));
         setTip({ title: ROOMS[to].name, body: ROOMS[to].blurb });
+        if (to === 'summit') life.record('visit:summit');
       }, 280);
     },
-    [buildRoom, engine, fade],
+    [buildRoom, engine, fade, life],
   );
 
   // Other players from presence.

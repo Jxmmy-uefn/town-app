@@ -80,6 +80,8 @@ export type TownEvent =
   | 'play:snack-job'
   | 'play:skate'
   | 'play:fishing'
+  | 'play:sled'
+  | 'visit:summit'
   | 'visit:park'
   | 'visit:town-hall'
   | 'visit:shop'
@@ -111,6 +113,8 @@ export const CHORE_POOL: ChoreDef[] = [
   { id: 'gift', text: 'Bring a neighbor the snack they asked for', event: 'gift', target: 1 },
   { id: 'play-skate', text: 'Land some tricks at the Skate Park', event: 'play:skate', target: 1 },
   { id: 'play-fishing', text: 'Go fishing at Lagoon Beach', event: 'play:fishing', target: 1 },
+  { id: 'visit-summit', text: 'Climb all the way to the Mountain Top', event: 'visit:summit', target: 1 },
+  { id: 'play-sled', text: 'Race down the Sled Run on the Mountain Top', event: 'play:sled', target: 1 },
   { id: 'visit-video', text: 'Check the new rental at Video & Games', event: 'visit:video-rental', target: 1 },
   { id: 'visit-home-store', text: 'Browse the Home Store', event: 'visit:home-store', target: 1 },
 ];

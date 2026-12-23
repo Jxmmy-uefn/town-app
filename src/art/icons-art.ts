@@ -30,6 +30,8 @@ const ICONS: Record<string, Draw> = {
     `<rect x="8" y="38" width="48" height="8" rx="4" fill="${c.P('#c8d2de')}"${st}/><path d="M18 14 h12 l-2 24 h-8 z" fill="${c.P('#ff5fa2')}"${st}/><path d="M36 22 h14 l-2 16 h-10 z" fill="${c.P('#2a9cff')}"${st}/><path d="M16 50 H48 L44 58 H20 Z" fill="${c.P('#ffd23f')}"${st}/>`,
   skate: (c) =>
     `<path d="M6 30 Q32 44 58 30" stroke="${c.P('#ff7a1f')}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M8 28 Q32 42 56 28" stroke="#ffffff" stroke-width="2" fill="none" opacity=".6"/><circle cx="18" cy="44" r="5" fill="${c.R('#ffd23f')}"/><circle cx="46" cy="44" r="5" fill="${c.R('#ffd23f')}"/><path d="${star(32, 16, 8)}" fill="${c.P('#7ef0ff')}" stroke="#2a7ac8"/>`,
+  sled: (c) =>
+    `<path d="M4 44 L60 20 V60 H4 Z" fill="${c.P('#f4faff')}" stroke="#c8e6ff"/><path d="M10 40 H48 Q56 40 54 32" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round" transform="rotate(-18 32 36)"/><rect x="10" y="28" width="38" height="8" rx="4" fill="${c.P('#ff3b4e')}" transform="rotate(-18 32 36)"${st}/><path d="M44 4 L54 22 H34 Z" fill="${c.P('#2fae4f')}"${st}/><path d="${star(18, 14, 7)}" fill="${c.P('#ffd23f')}" stroke="#c48a00"/>`,
   fishing: (c) =>
     `<path d="M8 40 Q20 34 32 40 T56 40 V60 H8 Z" fill="${c.P('#16b8c8')}"/><path d="M14 8 Q40 4 50 30" stroke="#8a97a8" stroke-width="2.4" fill="none"/><path d="M50 30 V40" stroke="#8a97a8" stroke-width="1"/><path d="M20 46 C26 38 38 38 42 46 C38 54 26 54 20 46 Z M42 46 L50 40 V52 Z" fill="${c.P('#ff9a1f')}"${st}/><circle cx="26" cy="45" r="1.6" fill="#0d2240"/>${shine(30, 42, 5, 1.6, 0.7)}`,
 };

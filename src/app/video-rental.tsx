@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useGame } from '@/lib/game-store';
 
-type Tape = { game: string; href: '/games/catch' | '/games/match3' | '/games/snack-job' | '/games/skate' | '/games/fishing'; title: string; blurb: string; color: string };
+type Tape = { game: string; href: '/games/catch' | '/games/match3' | '/games/snack-job' | '/games/skate' | '/games/fishing' | '/games/sled'; title: string; blurb: string; color: string };
 
 // Every game in town gets a VHS-style box on the shelf.
 const TAPES: Tape[] = [
@@ -17,6 +17,7 @@ const TAPES: Tape[] = [
   { game: 'snack-job', href: '/games/snack-job', title: 'Order Up!', blurb: 'Work the Snack Shack counter before the line gets long.', color: '#ff9a1f' },
   { game: 'skate', href: '/games/skate', title: 'Half-Pipe Tricks', blurb: 'Catch air and land kickflips for a combo.', color: '#4cc21d' },
   { game: 'fishing', href: '/games/fishing', title: 'Bubble Fishing', blurb: 'Hook the golden fish. Watch out for jellies!', color: '#16b8c8' },
+  { game: 'sled', href: '/games/sled', title: 'Sled Run', blurb: 'Race down the mountain and dodge the trees.', color: '#e0402c' },
 ];
 
 const STAFF = ['Tater', 'Skye', 'Gloria', 'Blip', 'The Mayor'];

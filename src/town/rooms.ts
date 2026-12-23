@@ -1,6 +1,6 @@
 /**
- * The town: a row of walkable areas, each one screen wide. Walk off an edge to reach
- * the next one. Scenes are 640 x 360; buildings stand on the line y = BASE.
+ * The town: a row of walkable areas, each one screen wide, running from Lagoon Beach
+ * by the sea up to the Mountain Top. Walk off an edge to reach the next one. Scenes are 640 x 360; buildings stand on the line y = BASE.
  * No imports from the app, so the tests can load this file directly.
  */
 
@@ -10,10 +10,10 @@ export const BASE = 232;
 /** Where buddies can walk. */
 export const WALK = { minX: 30, maxX: 610, minY: 244, maxY: 348 };
 
-export type RoomId = 'home' | 'square' | 'main' | 'park' | 'skate' | 'beach';
+export type RoomId = 'beach' | 'boardwalk' | 'skate' | 'park' | 'main' | 'square' | 'home' | 'trail' | 'village' | 'summit';
 export type BuildingKind =
   | 'house' | 'arcade' | 'hall' | 'shop' | 'snack' | 'homestore' | 'video' | 'bench' | 'pond' | 'ramp' | 'skateshop'
-  | 'hut' | 'pier';
+  | 'hut' | 'pier' | 'lighthouse' | 'icecream' | 'cabin' | 'campfire' | 'lodge' | 'skishop' | 'sled' | 'telescope';
 
 export type Building = {
   kind: BuildingKind;
@@ -36,7 +36,7 @@ export type ResidentSpot = { residentId: string; x: number; y: number };
 export type Room = {
   id: RoomId;
   name: string;
-  ground: 'grass' | 'plaza' | 'street' | 'sand' | 'concrete';
+  ground: 'grass' | 'plaza' | 'street' | 'sand' | 'concrete' | 'planks' | 'forest' | 'snow';
   left: RoomId | null;
   right: RoomId | null;
   lake?: boolean;
@@ -50,7 +50,7 @@ export type Room = {
 
 export const ROOMS: Record<RoomId, Room> = {
   home: {
-    id: 'home', name: 'Maple Lane', ground: 'grass', left: null, right: 'square',
+    id: 'home', name: 'Maple Lane', ground: 'grass', left: 'square', right: 'trail',
     blurb: "Your house and your friends' houses.",
     buildings: [
       { kind: 'house', place: 'house', x: 150, w: 170, h: 170, roof: '#ff5fa2', you: true },
@@ -61,7 +61,7 @@ export const ROOMS: Record<RoomId, Room> = {
     extras: [{ name: 'Juniper', x: 440, y: 300, look: 0 }],
   },
   square: {
-    id: 'square', name: 'Town Square', ground: 'plaza', left: 'home', right: 'main',
+    id: 'square', name: 'Town Square', ground: 'plaza', left: 'main', right: 'home',
     blurb: 'The heart of town: Arcade, Town Hall and the Clothes Shop.',
     buildings: [
       { kind: 'arcade', place: 'arcade', x: 118, w: 170, h: 160 },
@@ -76,7 +76,7 @@ export const ROOMS: Record<RoomId, Room> = {
     extras: [],
   },
   main: {
-    id: 'main', name: 'Main Street', ground: 'street', left: 'square', right: 'park',
+    id: 'main', name: 'Main Street', ground: 'street', left: 'park', right: 'square',
     blurb: 'Snacks, furniture and the Video & Game Rental.',
     buildings: [
       { kind: 'snack', place: 'snack-shack', x: 125, w: 160, h: 180 },
@@ -87,7 +87,7 @@ export const ROOMS: Record<RoomId, Room> = {
     extras: [{ name: 'Tango', x: 420, y: 320, look: 1 }],
   },
   park: {
-    id: 'park', name: 'Bubble Park', ground: 'grass', left: 'main', right: 'skate', lake: true,
+    id: 'park', name: 'Bubble Park', ground: 'grass', left: 'skate', right: 'main', lake: true,
     blurb: 'Hang out on the bench, and visit your Bloop at the pond.',
     buildings: [
       { kind: 'pond', place: 'bloop', x: 130, w: 220, h: 60 },
@@ -97,7 +97,7 @@ export const ROOMS: Record<RoomId, Room> = {
     extras: [{ name: 'Sunny', x: 520, y: 325, look: 2 }],
   },
   skate: {
-    id: 'skate', name: 'Skate Park', ground: 'concrete', left: 'park', right: 'beach',
+    id: 'skate', name: 'Skate Park', ground: 'concrete', left: 'boardwalk', right: 'park',
     blurb: 'Drop in on the half-pipe and land some tricks.',
     buildings: [
       { kind: 'skateshop', place: 'skate-shop', x: 120, w: 160, h: 140 },
@@ -110,8 +110,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
   },
   beach: {
-    id: 'beach', name: 'Lagoon Beach', ground: 'sand', left: 'skate', right: null,
-    blurb: 'Sand, surf and the fishing pier.',
+    id: 'beach', name: 'Lagoon Beach', ground: 'sand', left: null, right: 'boardwalk',
+    blurb: 'Where the town meets the sea: sand, surf and the fishing pier.',
     buildings: [
       { kind: 'hut', place: 'beach', x: 150, w: 170, h: 140 },
       { kind: 'pier', place: 'fishing', x: 470, w: 240, h: 70 },
@@ -122,9 +122,73 @@ export const ROOMS: Record<RoomId, Room> = {
       { name: 'Reef', x: 560, y: 330, look: 6 },
     ],
   },
+  boardwalk: {
+    id: 'boardwalk', name: 'Boardwalk', ground: 'planks', left: 'beach', right: 'skate',
+    blurb: 'A wooden walk by the waves, with the lighthouse and the ice cream cart.',
+    buildings: [
+      { kind: 'lighthouse', place: 'lighthouse', x: 140, w: 120, h: 210 },
+      { kind: 'icecream', place: 'ice-cream', x: 440, w: 150, h: 120 },
+    ],
+    residents: [],
+    extras: [
+      { name: 'Marina', x: 280, y: 312, look: 2 },
+      { name: 'Gull', x: 560, y: 330, look: 5 },
+    ],
+  },
+  trail: {
+    id: 'trail', name: 'Pine Trail', ground: 'forest', left: 'home', right: 'village',
+    blurb: 'A shady path through the pines, on the way up the mountain.',
+    buildings: [
+      { kind: 'cabin', place: 'ranger', x: 150, w: 170, h: 140 },
+      { kind: 'campfire', place: 'campfire', x: 440, w: 170, h: 70 },
+    ],
+    residents: [],
+    extras: [
+      { name: 'Hazel', x: 330, y: 300, look: 0 },
+      { name: 'Birch', x: 560, y: 326, look: 3 },
+    ],
+  },
+  village: {
+    id: 'village', name: 'Ski Village', ground: 'snow', left: 'trail', right: 'summit',
+    blurb: 'Snowy cabins at the foot of the mountain. Warm up in the lodge!',
+    buildings: [
+      { kind: 'lodge', place: 'lodge', x: 170, w: 210, h: 170 },
+      { kind: 'skishop', place: 'ski-shop', x: 480, w: 160, h: 130 },
+    ],
+    residents: [],
+    extras: [
+      { name: 'Flurry', x: 330, y: 316, look: 4 },
+      { name: 'Cocoa', x: 590, y: 300, look: 1 },
+    ],
+  },
+  summit: {
+    id: 'summit', name: 'Mountain Top', ground: 'snow', left: 'village', right: null,
+    blurb: 'The very top of town. You can see all the way down to the beach!',
+    buildings: [
+      { kind: 'telescope', place: 'lookout', x: 140, w: 110, h: 110 },
+      { kind: 'sled', place: 'sled', x: 440, w: 230, h: 100 },
+    ],
+    residents: [],
+    extras: [{ name: 'Summit', x: 300, y: 320, look: 6 }],
+  },
 };
 
-export const ROOM_ORDER: RoomId[] = ['home', 'square', 'main', 'park', 'skate', 'beach'];
+/** From the sea to the mountain, left to right. */
+export const ROOM_ORDER: RoomId[] = ['beach', 'boardwalk', 'skate', 'park', 'main', 'square', 'home', 'trail', 'village', 'summit'];
+
+/** Where each area sits on the town map, as fractions of its width and height. */
+export const MAP_SPOTS: Record<RoomId, { x: number; y: number }> = {
+  beach: { x: 0.12, y: 0.84 },
+  boardwalk: { x: 0.2, y: 0.66 },
+  skate: { x: 0.22, y: 0.4 },
+  park: { x: 0.36, y: 0.56 },
+  main: { x: 0.48, y: 0.72 },
+  square: { x: 0.6, y: 0.58 },
+  home: { x: 0.58, y: 0.32 },
+  trail: { x: 0.72, y: 0.4 },
+  village: { x: 0.82, y: 0.6 },
+  summit: { x: 0.9, y: 0.22 },
+};
 
 /** What's behind each door. `href` is the app screen it opens. */
 export type PlaceInfo = {
@@ -148,6 +212,14 @@ export const PLACES: Record<string, PlaceInfo> = {
   'skate-shop': { name: 'Board Shack', text: 'Skate gear for your buddy and a look at the top trick scores.', actions: [{ label: 'Go inside', href: '/skate-park' }] },
   'skate-park': { name: 'Half-Pipe', text: 'Drop in and land tricks for coins.', actions: [{ label: 'Skate!', href: '/games/skate' }, { label: 'Skate Park info', href: '/skate-park' }] },
   beach: { name: 'Lifeguard Hut', text: 'Sun, sand and surf in the Lagoon.', actions: [{ label: 'Go inside', href: '/beach' }] },
+  lighthouse: { name: 'Lighthouse', text: 'Climb the spiral stairs and look out over the waves. On a clear day you can see the mountain at the other end of town.', actions: [{ label: 'Beach info', href: '/beach' }] },
+  'ice-cream': { name: 'Ice Cream Cart', text: 'Rainbow sherbet and soft serve. Snacks fill up your Food bar.', actions: [{ label: 'Get a snack', href: '/snack-shack' }] },
+  ranger: { name: 'Ranger Cabin', text: 'The ranger writes down everything strange that happens in town.', actions: [{ label: 'Mystery case file', href: '/mystery' }, { label: 'Sticker Book', href: '/stickers' }] },
+  campfire: { name: 'Campfire', text: 'Sit by the fire, toast a marshmallow and swap stories with buddies.', actions: [{ label: 'Sit and chat', href: '/park' }] },
+  lodge: { name: 'Ski Lodge', text: 'Hot cocoa, a crackling fireplace and comfy beanbags.', actions: [{ label: 'Get a hot snack', href: '/snack-shack' }, { label: 'Games with Friends', href: '/duel' }] },
+  'ski-shop': { name: 'Snow Gear', text: 'Puffer vests, hoodies and beanies for the cold.', actions: [{ label: 'Browse clothes', href: '/shop' }] },
+  lookout: { name: 'Lookout', text: 'From up here you can see the whole town: the Ski Village, the Pine Trail, the rooftops of Town Square, and the beach far below.', actions: [] },
+  sled: { name: 'Sled Run', text: 'Race down the mountain! Dodge the trees and grab the snowflakes.', actions: [{ label: 'Race down', href: '/games/sled' }] },
   fishing: { name: 'Fishing Pier', text: 'Cast a line and catch shiny fish for coins.', actions: [{ label: 'Go fishing', href: '/games/fishing' }, { label: 'Beach info', href: '/beach' }] },
 };
 

@@ -91,3 +91,24 @@ test('buddies walk to a tapped spot and the townsfolk answer a wave', () => {
   for (let i = 0; i < 120; i++) engine.step(1 / 60, (t += 1000 / 60));
   assert.ok(said.some((s) => s === 'n:Hi Pip!'));
 });
+
+import { HEARTS, SLED_X, startSled, steer, stepSled } from '../src/games/sled-logic.ts';
+
+test('sled: steering, pickups and bumps', () => {
+  let s = startSled();
+  s = steer(steer(steer(s, 1), 1), 1);
+  assert.equal(s.lane, 2);
+  s = steer(s, -1);
+  assert.equal(s.lane, 1);
+  s = { ...s, spawnIn: 99, things: [{ id: 50, kind: 'flake', lane: 1, x: SLED_X + 10 }, { id: 51, kind: 'tree', lane: 1, x: SLED_X + 200 }] };
+  s = stepSled(s, 0.02, () => 0.5);
+  assert.equal(s.score, 10);
+  for (let i = 0; i < 60 && s.hearts === HEARTS; i++) s = stepSled({ ...s, spawnIn: 99 }, 0.05, () => 0.5);
+  assert.equal(s.hearts, HEARTS - 1);
+  // The same tree doesn't hurt twice.
+  for (let i = 0; i < 5; i++) s = stepSled({ ...s, spawnIn: 99 }, 0.02, () => 0.5);
+  assert.equal(s.hearts, HEARTS - 1);
+  let end = startSled();
+  while (!end.over) end = stepSled(end, 0.05, Math.random);
+  assert.ok(end.t >= 60 || end.hearts <= 0);
+});

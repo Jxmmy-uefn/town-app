@@ -12,7 +12,7 @@ import { TownLifeProvider } from '@/lib/town-life';
 
 SplashScreen.preventAutoHideAsync();
 
-const LANDSCAPE_SCREENS = new Set(['index', 'games/skate', 'games/fishing']);
+const LANDSCAPE_SCREENS = new Set(['index', 'games/skate', 'games/fishing', 'games/sled']);
 
 function RootStack() {
   const { loading, player } = useAuth();
@@ -56,6 +56,7 @@ function RootStack() {
           <Stack.Screen name="beach" options={{ title: 'Lagoon Beach' }} />
           <Stack.Screen name="games/skate" options={{ title: 'Half-Pipe Tricks' }} />
           <Stack.Screen name="games/fishing" options={{ title: 'Bubble Fishing' }} />
+          <Stack.Screen name="games/sled" options={{ title: 'Sled Run' }} />
           <Stack.Screen name="town-hall" options={{ title: 'Town Hall' }} />
           <Stack.Screen name="park" options={{ title: 'Bubble Park' }} />
           <Stack.Screen name="house" options={{ title: 'Your House' }} />

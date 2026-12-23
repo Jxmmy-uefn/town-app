@@ -88,7 +88,8 @@ export const TIME_NAMES: Record<TimeOfDay, string> = { sunrise: 'Sunrise', day: 
 export function flavorFor(time: TimeOfDay, area?: string): FlavorId {
   if (time === 'night') return 'night';
   if (time === 'sunrise' || time === 'sunset') return 'sunrise';
-  if (area === 'beach') return 'lagoon';
+  if (area === 'beach' || area === 'boardwalk') return 'lagoon';
+  if (area === 'trail') return 'eco';
   if (area === 'skate') return 'eco';
   return 'classic';
 }
