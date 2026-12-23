@@ -70,6 +70,15 @@ export class TownEngine {
   /** Pauses townsfolk wandering while a window is open. */
   busy = false;
   myName = 'You';
+
+  /** Pauses resident chatter while a window is open or the area is changing. */
+  setBusy(busy: boolean) {
+    this.busy = busy;
+  }
+
+  setMyName(name: string) {
+    this.myName = name;
+  }
   private events: EngineEvents;
 
   constructor(events: EngineEvents) {

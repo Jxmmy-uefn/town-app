@@ -78,7 +78,9 @@ export default function TownScreen() {
   const [clock, setClock] = useState(() => clockText(new Date()));
   const presence = useTownPresenceBridge(room);
   const presenceRef = useRef(presence);
-  presenceRef.current = presence;
+  useEffect(() => {
+    presenceRef.current = presence;
+  }, [presence]);
 
   useEffect(() => {
     const id = setInterval(() => setClock(clockText(new Date())), 20_000);
@@ -101,26 +103,29 @@ export default function TownScreen() {
   const viewW = W / k;
 
   // The engine and the actor views it drives.
-  const hooks = useRef(new Map<string, ActorHooks>());
-  const engineRef = useRef<TownEngine | null>(null);
-  if (!engineRef.current) {
-    engineRef.current = new TownEngine({
-      visual: (id, v) => hooks.current.get(id)?.onVisual(v),
-      particle: (id, p) => hooks.current.get(id)?.onParticle(p),
-    });
-  }
-  const engine = engineRef.current;
-  engine.myName = player?.username ?? 'You';
+  const [hooks] = useState(() => new Map<string, ActorHooks>());
+  const [engine] = useState(
+    () =>
+      new TownEngine({
+        visual: (id, v) => hooks.get(id)?.onVisual(v),
+        particle: (id, p) => hooks.get(id)?.onParticle(p),
+      }),
+  );
+  useEffect(() => {
+    engine.setMyName(player?.username ?? 'You');
+  }, [engine, player?.username]);
   const register = useCallback((id: string, h: ActorHooks | null) => {
-    if (h) hooks.current.set(id, h);
-    else hooks.current.delete(id);
-  }, []);
+    if (h) hooks.set(id, h);
+    else hooks.delete(id);
+  }, [hooks]);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((on) => (engine.reduceMotion = on)).catch(() => {});
   }, [engine]);
 
-  engine.busy = !!placeOpen || !!residentOpen;
+  useEffect(() => {
+    engine.setBusy(!!placeOpen || !!residentOpen);
+  }, [engine, placeOpen, residentOpen]);
 
   const myLook = useMemo(() => avatarLook(avatar), [avatar]);
   useEffect(() => {
@@ -156,17 +161,19 @@ export default function TownScreen() {
   );
 
   useEffect(() => {
+    // The engine lives outside React, so the first room is built once it exists.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     buildRoom('square', entryPoint(null, 318));
   }, [buildRoom]);
 
   const go = useCallback(
     (to: RoomId, from: 'left' | 'right' | null) => {
-      engine.busy = true;
-      fade.value = withTiming(0, { duration: 260 });
+      engine.setBusy(true);
+      fade.set(withTiming(0, { duration: 260 }));
       setTimeout(() => {
         const y = engine.me?.y ?? 318;
         buildRoom(to, entryPoint(from, from ? y : 318));
-        fade.value = withTiming(1, { duration: 260 });
+        fade.set(withTiming(1, { duration: 260 }));
         setTip({ title: ROOMS[to].name, body: ROOMS[to].blurb });
       }, 280);
     },
@@ -201,6 +208,8 @@ export default function TownScreen() {
       }
     }
     if (changed) {
+      // Presence is an outside system: mirror who is here into the actor list.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActors((list) => {
         const keep = list.filter((a) => !a.id.startsWith('p:') || present.has(a.id));
         const have = new Set(keep.map((a) => a.id));
@@ -224,7 +233,7 @@ export default function TownScreen() {
       const frames = engine.step((t - last) / 1000, t);
       last = t;
       frames.forEach((f, id) => {
-        const h = hooks.current.get(id);
+        const h = hooks.get(id);
         if (h) h.frame.value = f;
       });
       if (++n % 8 === 0) {
@@ -239,7 +248,7 @@ export default function TownScreen() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [engine]);
+  }, [engine, hooks]);
 
   const closeAll = () => setMenu(null);
 
