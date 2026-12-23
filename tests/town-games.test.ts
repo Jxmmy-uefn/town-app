@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { MAX_BAILS, POINTS_PER_TRICK, RUN_SECONDS, inAir, startRun, step as skateStep, tapTrick } from '../src/games/skate-logic.ts';
 import { LINES, cast, pickKind, pointsFor, startRound, step as fishStep } from '../src/games/fishing-logic.ts';
-import { ROOMS, ROOM_ORDER, entryPoint, hitTest } from '../src/town/rooms.ts';
+import { BASE, ROOMS, ROOM_ORDER, entryPoint, hitTest } from '../src/town/rooms.ts';
 import { TownEngine } from '../src/town/engine.ts';
 
 const fixed = (v: number) => () => v;
@@ -70,7 +70,7 @@ test('every area connects both ways and taps on exits are found', () => {
     if (room.right) assert.deepEqual(hitTest(room, 700, 270), { kind: 'exit', side: 'right' });
     if (room.left) assert.deepEqual(hitTest(room, -20, 270), { kind: 'exit', side: 'left' });
     for (const b of room.buildings) {
-      const hit = hitTest(room, b.x, 200);
+      const hit = hitTest(room, b.x, BASE - 20);
       assert.equal(hit.kind, 'door', `${id}: ${b.place}`);
     }
   });

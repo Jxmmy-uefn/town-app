@@ -6,9 +6,12 @@
 
 export const SCENE_W = 640;
 export const SCENE_H = 360;
-export const BASE = 232;
-/** Where buddies can walk. */
-export const WALK = { minX: 30, maxX: 610, minY: 244, maxY: 348 };
+/** The back row, where buildings stand. Everything in front of it is open floor. */
+export const BASE = 150;
+/** Buildings at the back are drawn at this size. */
+export const BUILDING_SCALE = 0.75;
+/** Where buddies can walk: the whole floor, seen from above. */
+export const WALK = { minX: 30, maxX: 610, minY: 164, maxY: 350 };
 
 export type RoomId = 'beach' | 'boardwalk' | 'skate' | 'park' | 'main' | 'square' | 'home' | 'trail' | 'village' | 'summit';
 export type BuildingKind =
@@ -58,7 +61,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { kind: 'house', place: 'mailbox', x: 545, w: 140, h: 160, roof: '#ffc61a', small: true, wall: '#fff8e6', curtain: '#c8f78a' },
     ],
     residents: [],
-    extras: [{ name: 'Juniper', x: 440, y: 300, look: 0 }],
+    extras: [{ name: 'Juniper', x: 440, y: 268, look: 0 }],
   },
   square: {
     id: 'square', name: 'Town Square', ground: 'plaza', left: 'main', right: 'home',
@@ -69,9 +72,9 @@ export const ROOMS: Record<RoomId, Room> = {
       { kind: 'shop', place: 'shop', x: 528, w: 170, h: 140 },
     ],
     residents: [
-      { residentId: 'blip', x: 200, y: 322 },
-      { residentId: 'mayor', x: 380, y: 290 },
-      { residentId: 'gloria', x: 470, y: 312 },
+      { residentId: 'blip', x: 200, y: 305 },
+      { residentId: 'mayor', x: 380, y: 252 },
+      { residentId: 'gloria', x: 470, y: 288 },
     ],
     extras: [],
   },
@@ -83,8 +86,8 @@ export const ROOMS: Record<RoomId, Room> = {
       { kind: 'homestore', place: 'home-store', x: 328, w: 170, h: 140 },
       { kind: 'video', place: 'video-rental', x: 530, w: 170, h: 140 },
     ],
-    residents: [{ residentId: 'tater', x: 210, y: 300 }],
-    extras: [{ name: 'Tango', x: 420, y: 320, look: 1 }],
+    residents: [{ residentId: 'tater', x: 210, y: 268 }],
+    extras: [{ name: 'Tango', x: 420, y: 301, look: 1 }],
   },
   park: {
     id: 'park', name: 'Bubble Park', ground: 'grass', left: 'skate', right: 'main', lake: true,
@@ -93,8 +96,8 @@ export const ROOMS: Record<RoomId, Room> = {
       { kind: 'pond', place: 'bloop', x: 130, w: 220, h: 60 },
       { kind: 'bench', place: 'park', x: 400, w: 220, h: 170 },
     ],
-    residents: [{ residentId: 'skye', x: 260, y: 305 }],
-    extras: [{ name: 'Sunny', x: 520, y: 325, look: 2 }],
+    residents: [{ residentId: 'skye', x: 260, y: 277 }],
+    extras: [{ name: 'Sunny', x: 520, y: 310, look: 2 }],
   },
   skate: {
     id: 'skate', name: 'Skate Park', ground: 'concrete', left: 'boardwalk', right: 'park',
@@ -105,8 +108,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     residents: [],
     extras: [
-      { name: 'Grape', x: 260, y: 315, look: 3 },
-      { name: 'Ollie', x: 560, y: 300, look: 4 },
+      { name: 'Grape', x: 260, y: 293, look: 3 },
+      { name: 'Ollie', x: 560, y: 268, look: 4 },
     ],
   },
   beach: {
@@ -118,8 +121,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     residents: [],
     extras: [
-      { name: 'Coral', x: 300, y: 320, look: 5 },
-      { name: 'Reef', x: 560, y: 330, look: 6 },
+      { name: 'Coral', x: 300, y: 301, look: 5 },
+      { name: 'Reef', x: 560, y: 318, look: 6 },
     ],
   },
   boardwalk: {
@@ -131,8 +134,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     residents: [],
     extras: [
-      { name: 'Marina', x: 280, y: 312, look: 2 },
-      { name: 'Gull', x: 560, y: 330, look: 5 },
+      { name: 'Marina', x: 280, y: 288, look: 2 },
+      { name: 'Gull', x: 560, y: 318, look: 5 },
     ],
   },
   trail: {
@@ -144,8 +147,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     residents: [],
     extras: [
-      { name: 'Hazel', x: 330, y: 300, look: 0 },
-      { name: 'Birch', x: 560, y: 326, look: 3 },
+      { name: 'Hazel', x: 330, y: 268, look: 0 },
+      { name: 'Birch', x: 560, y: 311, look: 3 },
     ],
   },
   village: {
@@ -157,8 +160,8 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
     residents: [],
     extras: [
-      { name: 'Flurry', x: 330, y: 316, look: 4 },
-      { name: 'Cocoa', x: 590, y: 300, look: 1 },
+      { name: 'Flurry', x: 330, y: 295, look: 4 },
+      { name: 'Cocoa', x: 590, y: 268, look: 1 },
     ],
   },
   summit: {
@@ -169,7 +172,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { kind: 'sled', place: 'sled', x: 440, w: 230, h: 100 },
     ],
     residents: [],
-    extras: [{ name: 'Summit', x: 300, y: 320, look: 6 }],
+    extras: [{ name: 'Summit', x: 300, y: 301, look: 6 }],
   },
 };
 
@@ -251,7 +254,7 @@ export function hitTest(room: Room, x: number, y: number): Tap {
     if (inX && y >= r.y && y <= r.y + r.h) return { kind: 'exit', side };
   }
   for (const b of room.buildings) {
-    if (Math.abs(x - b.x) <= b.w / 2 && y <= BASE + 8 && y >= BASE - b.h) return { kind: 'door', building: b };
+    if (Math.abs(x - b.x) <= (b.w * BUILDING_SCALE) / 2 && y <= BASE + 8 && y >= BASE - b.h * BUILDING_SCALE) return { kind: 'door', building: b };
   }
   return { kind: 'ground', x: clampX(x), y: clampY(y) };
 }
@@ -262,12 +265,12 @@ export const clampY = (y: number) => Math.max(WALK.minY, Math.min(WALK.maxY, y))
 /** Buddies further down the screen look a little bigger, for depth. */
 export function depthScale(y: number) {
   'worklet';
-  return 0.5 + ((Math.max(240, Math.min(350, y)) - 240) / 110) * 0.2;
+  return 0.4 + ((Math.max(164, Math.min(350, y)) - 164) / 186) * 0.28;
 }
 
 /** Where you appear when you walk in from the other side. */
 export function entryPoint(from: 'left' | 'right' | null, y: number) {
   if (from === 'left') return { x: 600, y, tx: 520 };
   if (from === 'right') return { x: 40, y, tx: 120 };
-  return { x: 320, y: 318, tx: 320 };
+  return { x: 320, y: 290, tx: 320 };
 }

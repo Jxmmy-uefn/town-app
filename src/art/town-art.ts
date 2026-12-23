@@ -4,7 +4,18 @@
  */
 import { Ctx, D, L, OUT, mix, rng, shine, st, star, svgDoc } from '@/art/kit';
 import { FLAVORS, type Flavor, type FlavorId } from '@/art/flavors';
-import { BASE, ROOM_ORDER, ROOMS, SCENE_H, SCENE_W, exitRect, type Building, type RoomId } from '@/town/rooms';
+import { BASE as ROW, BUILDING_SCALE, ROOM_ORDER, ROOMS, SCENE_H, SCENE_W, exitRect, type Building, type Room, type RoomId } from '@/town/rooms';
+
+/**
+ * Buildings and the far-off scenery are drawn standing on y = 232, then shrunk into
+ * place along the back of the area (y = ROW), so the area reads as a wide floor
+ * seen from above, with the town around its far edge.
+ */
+const BASE = 232;
+const BACK_K = 0.7;
+const FLOOR_TOP = ROW - 4;
+/** Shrinks something drawn at x on the old ground line to stand at the back of the floor. */
+const atBack = (x: number, k = BUILDING_SCALE) => `translate(${x} ${ROW}) scale(${k}) translate(${-x} ${-BASE})`;
 
 const FONT = 'Verdana, sans-serif';
 
@@ -502,11 +513,116 @@ function snowPeaks(c: Ctx, v: Flavor, summit: boolean) {
   return g;
 }
 
+// The floor -------------------------------------------------------------------------
+// Drawn in scene coordinates, from the back row down to the bottom of the screen,
+// with lines that meet far away so it reads as ground seen from above.
+
+const VP_Y = -260;
+/** x on row y of a line that hits the bottom edge at x0. */
+const persp = (x0: number, y: number) => 320 + (x0 - 320) * ((y - VP_Y) / (SCENE_H - VP_Y));
+/** Rows that get further apart toward the front. */
+const rows = (n: number) => Array.from({ length: n }, (_, i) => FLOOR_TOP + (SCENE_H - FLOOR_TOP) * ((i + 1) / (n + 1)) ** 1.5);
+
+function seams(step: number, col: string, w = 1.2, from = FLOOR_TOP) {
+  let g = '';
+  for (let x0 = -1400; x0 <= 2040; x0 += step) g += `<path d="M${persp(x0, from).toFixed(1)} ${from} L${x0} ${SCENE_H}" stroke="${col}" stroke-width="${w}"/>`;
+  return g;
+}
+function bands(n: number, col: string, w = 1.2) {
+  return rows(n).map((y) => `<path d="M-400 ${y.toFixed(1)} H1040" stroke="${col}" stroke-width="${w}"/>`).join('');
+}
+/** A flat ellipse lying on the floor. */
+function onFloor(x: number, y: number, rx: number, body: string) {
+  const squash = 0.28 + ((y - FLOOR_TOP) / (SCENE_H - FLOOR_TOP)) * 0.12;
+  return `<g transform="translate(${x} ${y}) scale(${(rx / 50).toFixed(3)} ${((rx / 50) * squash).toFixed(3)})">${body}</g>`;
+}
+
+function floorFill(c: Ctx, col: string) {
+  return c.def('fl' + col.slice(1), () => `<linearGradient id="{id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L(col, 0.28)}"/><stop offset=".25" stop-color="${L(col, 0.1)}"/><stop offset="1" stop-color="${D(col, 0.1)}"/></linearGradient>`);
+}
+
+function floor(c: Ctx, v: Flavor, room: Room): string {
+  const P = c.P, R = c.R;
+  const T = FLOOR_TOP;
+  const slab = (col: string) => `<rect x="-400" y="${T}" width="1440" height="${SCENE_H - T}" fill="${floorFill(c, col)}"/><path d="M-400 ${T} H1040" stroke="#ffffff" stroke-width="2.5" opacity=".7"/>`;
+  const rr = rng(room.id.length * 7 + 3);
+  const dots = (n: number, cols: string[], r0 = 1.4, r1 = 3) =>
+    Array.from({ length: n }, (_, i) => { const y = T + 14 + rr() * (SCENE_H - T - 20); const k = 0.5 + (y - T) / (SCENE_H - T); return `<circle cx="${(rr() * 1040 - 200).toFixed(0)}" cy="${y.toFixed(0)}" r="${((r0 + rr() * (r1 - r0)) * k).toFixed(1)}" fill="${cols[i % cols.length]}"/>`; }).join('');
+  let g = '';
+  switch (room.ground) {
+    case 'plaza': {
+      const col = v.dark ? '#8a9ac8' : v.path;
+      g += slab(col) + seams(64, D(col, 0.09)) + bands(7, D(col, 0.09));
+      g += onFloor(320, 268, 190, `<circle r="50" fill="${D(col, 0.06)}"/><circle r="44" fill="none" stroke="${v.btn2}" stroke-width="4" opacity=".55"/><circle r="30" fill="${L(v.btn1, 0.55)}" opacity=".7"/><path d="${star(0, 0, 22)}" fill="${v.btn1}" opacity=".6"/>`);
+      break;
+    }
+    case 'street': {
+      const walk = v.dark ? '#9aa8d0' : v.path;
+      const road = v.dark ? '#4a5878' : '#8a9ab0';
+      g += slab(walk) + seams(80, D(walk, 0.1));
+      g += `<path d="M-400 196 H1040 V292 H-400 Z" fill="${P(road)}"/><path d="M-400 196 H1040 M-400 292 H1040" stroke="#ffffff" stroke-width="3" opacity=".8"/>`;
+      for (let x0 = -600; x0 < 1300; x0 += 90) g += `<path d="M${persp(x0, 244).toFixed(0)} 244 h34" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`;
+      for (let i = 0; i < 6; i++) g += `<path d="M${persp(290 + i * 14, 196).toFixed(1)} 198 L${persp(290 + i * 14, 290).toFixed(1)} 290" stroke="#ffffff" stroke-width="7" opacity=".85"/>`;
+      g += `<path d="M-400 ${T + 2} H1040 V${T + 8} H-400 Z" fill="${D(walk, 0.12)}"/>`;
+      break;
+    }
+    case 'concrete': {
+      const col = v.dark ? '#7a8aa8' : '#d8e2ec';
+      g += slab(col) + seams(96, D(col, 0.12)) + bands(5, D(col, 0.12));
+      g += onFloor(150, 300, 60, `<path d="${star(0, 0, 40)}" fill="#7ef0ff" opacity=".45"/>`) + `<path d="M420 320 Q470 290 540 312" stroke="#ff5fa2" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`;
+      g += `<path d="M260 210 Q320 196 380 210" stroke="#ffd23f" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>`;
+      break;
+    }
+    case 'sand': {
+      const col = v.dark ? '#c8b890' : '#ffe8b0';
+      g += slab(col) + dots(40, [D(col, 0.18), '#ffffff']);
+      g += `<path d="M-400 ${T + 10} Q0 ${T + 2} 320 ${T + 12} T1040 ${T + 8}" stroke="${L(v.water[1], 0.3)}" stroke-width="6" fill="none" opacity=".5"/>`;
+      g += onFloor(200, 300, 70, `<rect x="-50" y="-26" width="100" height="52" rx="6" fill="${P('#ff5fa2')}"/><path d="M-50 -10 H50 M-50 8 H50" stroke="#ffffff" stroke-width="6"/>`);
+      g += onFloor(470, 250, 26, `<circle r="50" fill="${D(col, 0.16)}"/>`) + `<g transform="translate(470 250)"><path d="M0 0 V-46" stroke="#8a97a8" stroke-width="2.4"/><path d="M-34 -40 Q0 -70 34 -40 Z" fill="${P('#2a9cff')}"/><path d="M-12 -40 Q0 -68 12 -40 Z" fill="#ffffff" opacity=".9"/></g>`;
+      g += `<g transform="translate(560 330)"><path d="${star(0, 0, 10)}" fill="${P('#ff9a1f')}" stroke="#c45a00"/></g><g transform="translate(90 220)"><path d="M-8 0 Q0 -12 8 0 Z" fill="${P('#ff9ad0')}" stroke="#d94f9a"/></g>`;
+      g += `<g transform="translate(360 330)"><path d="M-22 0 V-16 H-14 V-22 H-6 V-16 H6 V-22 H14 V-16 H22 V0 Z" fill="${P(D(col, 0.08))}" stroke="${D(col, 0.3)}"/><path d="M0 -22 V-34 L10 -30 L0 -26" stroke="#8a97a8" fill="#ff3b4e"/></g>`;
+      break;
+    }
+    case 'planks': {
+      const wood = v.dark ? '#a8845a' : '#e0b07a';
+      g += slab(wood) + bands(9, D(wood, 0.18), 1.4) + seams(120, D(wood, 0.14), 1);
+      g += `<g transform="translate(520 300)"><ellipse rx="26" ry="7" fill="#000" opacity=".1"/><path d="M-20 0 V-26 H20 V0" fill="none" stroke="#7a4a20" stroke-width="3"/><rect x="-24" y="-30" width="48" height="8" rx="3" fill="${P('#8a5a2a')}"/></g>`;
+      g += `<g transform="translate(110 320)"><ellipse rx="18" ry="5" fill="#000" opacity=".1"/><path d="M-10 0 Q-12 -18 0 -20 Q12 -18 10 0 Z" fill="${P('#2a9cff')}"/><path d="M-10 -10 H10" stroke="#ffffff" stroke-width="2"/></g>`;
+      break;
+    }
+    case 'forest': {
+      const col = v.dark ? '#2f6a3a' : '#3cae3a';
+      const dirt = v.dark ? '#8a7a5a' : '#d9b48a';
+      g += slab(col) + dots(30, ['#ff5fa2', '#ffd23f', '#ffffff', L(col, 0.3)], 1.6, 3.2);
+      g += `<path d="M300 ${T} C250 200 460 240 360 290 C300 320 330 340 300 ${SCENE_H} H420 C440 330 420 320 470 290 C560 230 340 200 360 ${T} Z" fill="${P(dirt)}" opacity=".95"/>`;
+      g += `<path d="M-400 ${T} H1040 V${T + 14} H-400 Z" fill="${P(dirt)}" opacity=".9"/>`;
+      g += `<g transform="translate(560 304)"><ellipse rx="14" ry="5" fill="#000" opacity=".12"/><path d="M-10 0 Q-12 -14 0 -16 Q12 -14 10 0 Z" fill="${P('#ff3b4e')}"/><circle cx="-4" cy="-10" r="2" fill="#fff"/><rect x="-3" y="-2" width="6" height="6" fill="#fff6e0"/></g>`;
+      g += `<g transform="translate(90 290)"><ellipse rx="26" ry="7" fill="#000" opacity=".12"/><ellipse cy="-8" rx="24" ry="12" fill="${R('#a8b4c4')}"/></g>`;
+      break;
+    }
+    case 'snow': {
+      const col = v.dark ? '#c8d6f0' : '#f4faff';
+      g += slab(col) + dots(26, ['#ffffff', '#dceeff'], 1.4, 2.6);
+      g += `<path d="M80 ${SCENE_H} C140 300 120 240 220 ${T + 10}" stroke="#cfe4f8" stroke-width="3" fill="none"/><path d="M96 ${SCENE_H} C156 300 136 240 232 ${T + 10}" stroke="#cfe4f8" stroke-width="3" fill="none"/>`;
+      g += `<g transform="translate(560 316)"><ellipse rx="24" ry="6" fill="#000" opacity=".08"/><circle cy="-12" r="14" fill="${R('#ffffff')}" stroke="#c8e0f4"/><circle cy="-34" r="10" fill="${R('#ffffff')}" stroke="#c8e0f4"/><path d="M0 -32 l8 2 l-8 2 Z" fill="#ff7a1f"/><circle cx="-3" cy="-37" r="1.5" fill="#14304d"/><circle cx="4" cy="-37" r="1.5" fill="#14304d"/><path d="M-10 -24 H10" stroke="#e0402c" stroke-width="4"/></g>`;
+      break;
+    }
+    default: {
+      // Grass, with a path along the buildings and one winding to the front.
+      const col = v.dark ? '#2f6a4a' : v.hill2;
+      g += slab(col) + dots(34, ['#ff5fa2', '#ffd23f', '#ffffff', L(col, 0.35)], 1.6, 3.2);
+      g += `<path d="M-400 ${T} H1040 V${T + 18} H-400 Z" fill="${P(v.dark ? '#9aa8d0' : v.path)}"/>`;
+      g += `<path d="M290 ${T + 16} C270 230 380 260 330 300 C300 325 310 345 300 ${SCENE_H} H380 C390 340 380 325 410 300 C460 260 350 230 350 ${T + 16} Z" fill="${P(v.dark ? '#9aa8d0' : v.path)}" opacity=".95"/>`;
+    }
+  }
+  return g;
+}
+
 function floaters(v: Flavor, n: number, seed: number, id: string) {
   const r = rng(seed);
   let out = '';
   for (let i = 0; i < n; i++) {
-    const x = r() * SCENE_W, y = 90 + r() * 190, rad = 4 + r() * 10;
+    const x = r() * SCENE_W, y = 40 + r() * 200, rad = 3 + r() * 8;
     if (v.float === 'fireflies')
       out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rad * 0.6).toFixed(1)}" fill="${v.tint}" opacity=".22"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rad * 0.22).toFixed(1)}" fill="#f6ffc8"/>`;
     else if (v.float === 'leaves')
@@ -599,15 +715,21 @@ export function roomSvg(roomId: RoomId, flavorId: FlavorId, viewX = 0, viewW: nu
         g += `<path d="M-400 300 H1040 V360 H-400 Z" fill="${P(L(v.roof, 0.6))}"/>` + [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<path d="M${i * 86} 300 V360" stroke="${D(L(v.roof, 0.6), 0.12)}" stroke-width="1.2"/>`).join('') + `<path d="M-400 300 H1040" stroke="#fff" stroke-width="2" opacity=".6"/>`;
     }
   }
-  (TREES[roomId] ?? []).forEach(([x, y, k]) => (g += tree(c, v, x, y, k)));
-  if (room.ground !== 'sand' && room.ground !== 'snow' && room.ground !== 'planks' && room.ground !== 'forest') g += tree(c, v, -60, 210, 0.8) + tree(c, v, -150, 214, 0.65) + tree(c, v, 700, 210, 0.8) + tree(c, v, 790, 214, 0.65);
-  else if (room.ground === 'sand') g += palm(c, -80, 246, 0.9) + palm(c, 720, 246, 0.9);
-  if (roomId === 'square') g += lamp(c, v, 222) + lamp(c, v, 425);
-  if (roomId === 'main') g += lamp(c, v, 228);
-  for (const b of room.buildings) g += B[b.kind](c, v, b);
-  if (room.left) g += exitSign(c, v, 'left', ROOMS[room.left].name);
-  if (room.right) g += exitSign(c, v, 'right', ROOMS[room.right].name);
-  g += floaters(v, v.float === 'bubbles' ? 8 : 10, 9, p);
+  // The far scenery, shrunk into the strip above the floor.
+  let out = `<g transform="translate(320 ${ROW}) scale(${BACK_K}) translate(-320 ${-BASE})">${g}</g>`;
+  out += floor(c, v, room);
+  const prop = (x: number, art: string, k = BUILDING_SCALE) => `<g transform="${atBack(x, k)}">${art}</g>`;
+  (TREES[roomId] ?? []).forEach(([x, y, k]) => (out += prop(x, tree(c, v, x, y, k))));
+  if (!['sand', 'snow', 'planks', 'forest'].includes(room.ground))
+    for (const [x, k] of [[-60, 0.8], [-150, 0.65], [700, 0.8], [790, 0.65]] as const) out += prop(x, tree(c, v, x, 210, k));
+  else if (room.ground === 'sand') for (const x of [-80, 720]) out += prop(x, palm(c, x, 246, 0.9));
+  if (roomId === 'square') out += prop(222, lamp(c, v, 222)) + prop(425, lamp(c, v, 425));
+  if (roomId === 'main') out += prop(228, lamp(c, v, 228));
+  for (const b of room.buildings) out += prop(b.x, B[b.kind](c, v, b));
+  if (room.left) out += exitSign(c, v, 'left', ROOMS[room.left].name);
+  if (room.right) out += exitSign(c, v, 'right', ROOMS[room.right].name);
+  out += floaters(v, v.float === 'bubbles' ? 8 : 10, 9, p);
+  g = out;
   const s = v.streak;
   c.defs.push(
     `<linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.sky[0]}"/><stop offset=".6" stop-color="${v.sky[1]}"/><stop offset="1" stop-color="${v.sky[2]}"/></linearGradient>`,
