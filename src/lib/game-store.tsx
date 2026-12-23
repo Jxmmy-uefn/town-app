@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import type { ExtraId, FaceId, TopId } from '@/art/buddy';
 import { CATALOG, catalogItem, isForSale, type ClothingSlot } from '@/constants/items';
 import { useAuth } from '@/lib/auth';
 import {
@@ -22,15 +23,24 @@ import { currentParty } from '@/lib/party-logic';
 import { payoutFor } from '@/lib/rewards';
 import { supabase } from '@/lib/supabase';
 
-export type GameId = 'catch' | 'match3' | 'snack-job';
+export type GameId = 'catch' | 'match3' | 'snack-job' | 'skate' | 'fishing';
 
 /** Coin bonuses from the Daily Loop. The server checks how often each can be claimed. */
 export type BonusKind = 'chore' | 'chores-bonus';
 export type Rotation = 0 | 90 | 180 | 270;
 
 export type Avatar = {
+  /** The buddy's body color. (Called skin from the first version, kept so old saves load.) */
   skin: string;
+  /** Color of the free everyday top. */
   shirtColor: string;
+  /** Everyday face. */
+  face?: FaceId;
+  /** Free everyday top, used when no shop shirt is worn. */
+  top?: TopId;
+  /** Free extra: headphones, flower, star and so on. */
+  extra?: ExtraId;
+  extraColor?: string;
 } & Partial<Record<ClothingSlot, string>>;
 
 export type OwnedItem = { inventoryId: string; slug: string };
@@ -75,7 +85,7 @@ type Backend = {
   claimPartyGift(slug: string): Promise<OwnedItem>;
 };
 
-export const DEFAULT_AVATAR: Avatar = { skin: '#E0AC69', shirtColor: '#208AEF' };
+export const DEFAULT_AVATAR: Avatar = { skin: '#2a9cff', shirtColor: '#ffc61a', face: 'happy', top: 'graphic', extra: 'none' };
 
 const STARTING_COINS = 100;
 const catalogPrices = Object.fromEntries(CATALOG.map((item) => [item.slug, item.price]));

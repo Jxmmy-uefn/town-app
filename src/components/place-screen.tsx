@@ -1,6 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { D, L } from '@/art/kit';
 import { MysteryClue } from '@/components/mystery-clue';
 import { ResidentCard } from '@/components/resident-card';
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +19,8 @@ type PlaceScreenProps = {
   /** Counts toward a "visit this place" chore, and lets a hidden sticker show up here. */
   visit?: TownEvent;
 };
+
+const BUBBLES: [number, number, number][] = [[6, 60, 9], [14, 22, 5], [78, 18, 7], [90, 62, 11], [62, 70, 5], [30, 76, 6]];
 
 /** The sticker hidden in this place this fortnight, if you haven't found it yet. */
 function HiddenSticker({ place }: { place: string }) {
@@ -55,12 +59,18 @@ export function PlaceScreen({ title, color, visit, children }: PlaceScreenProps)
   return (
     <ThemedView style={styles.fill}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ThemedView style={[styles.banner, { backgroundColor: color }]}>
+        <View style={styles.banner}>
+          <LinearGradient colors={[L(color, 0.45), L(color, 0.1), color, D(color, 0.12)]} locations={[0, 0.49, 0.51, 1]} style={StyleSheet.absoluteFill} />
+          {BUBBLES.map(([x, y, r], i) => (
+            <View key={i} style={[styles.bubble, { left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, borderRadius: r }]}>
+              <View style={[styles.bubbleShine, { width: r * 0.7, height: r * 0.4, borderRadius: r }]} />
+            </View>
+          ))}
           <ThemedText type="subtitle" style={styles.bannerText}>
             {title}
           </ThemedText>
           {place && <HiddenSticker place={place} />}
-        </ThemedView>
+        </View>
         {children}
         {place && <MysteryClue place={place} />}
         {place && <ResidentCard place={place} />}
@@ -74,12 +84,16 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three },
   banner: {
     height: 140,
-    borderRadius: Spacing.three,
+    borderRadius: Spacing.four,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ffffffcc',
   },
-  bannerText: { color: '#ffffff' },
+  bannerText: { color: '#ffffff', fontWeight: 800, textShadowColor: '#00000055', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },
+  bubble: { position: 'absolute', borderWidth: 1, borderColor: '#ffffffcc', backgroundColor: '#ffffff22' },
+  bubbleShine: { position: 'absolute', top: 2, left: 3, backgroundColor: '#ffffffcc' },
   // Small and a little see-through, so it takes a sharp eye to spot.
   hidden: { position: 'absolute', marginLeft: -12, marginTop: -12, opacity: 0.85 },
   hiddenEmoji: { fontSize: 20 },
