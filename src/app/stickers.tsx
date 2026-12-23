@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { GlossyBadge } from '@/components/aero';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -29,7 +30,9 @@ function Page({ title, blurb, list, owned }: { title: string; blurb: string; lis
               key={s.id}
               accessibilityLabel={have ? s.name : 'Empty sticker slot'}
               style={[styles.slot, { backgroundColor: theme.background }, have && styles.slotFilled]}>
-              <Text style={[styles.slotEmoji, !have && styles.missing]}>{have ? s.emoji : '?'}</Text>
+              <GlossyBadge size={52} color={have ? STICKER_COLORS[s.source] : '#c8d2de'} dim={!have}>
+                <Text style={[styles.slotEmoji, !have && styles.missing]}>{have ? s.emoji : '?'}</Text>
+              </GlossyBadge>
               <ThemedText type="small" numberOfLines={2} style={styles.slotName}>
                 {have ? s.name : '???'}
               </ThemedText>
@@ -40,6 +43,8 @@ function Page({ title, blurb, list, owned }: { title: string; blurb: string; lis
     </View>
   );
 }
+
+const STICKER_COLORS: Record<string, string> = { gumball: '#9fd8ff', hidden: '#c8f78a', friend: '#ffb3c8', mystery: '#e0c8ff' };
 
 export default function StickerBookScreen() {
   const { stickers } = useTownLife();
@@ -95,7 +100,7 @@ const styles = StyleSheet.create({
     borderColor: '#9FB7CC',
   },
   slotFilled: { borderStyle: 'solid', borderColor: '#5DB4FF' },
-  slotEmoji: { fontSize: 32 },
+  slotEmoji: { fontSize: 26 },
   missing: { opacity: 0.35 },
   slotName: { textAlign: 'center' },
 });

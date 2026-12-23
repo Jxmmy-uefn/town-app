@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { ItemArt } from '@/components/item-art';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { catalogItem } from '@/constants/items';
@@ -58,7 +59,9 @@ export default function PartyScreen() {
 
         {gift && (
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
-            <Text style={styles.giftEmoji}>{gift.emoji}</Text>
+            <View style={styles.giftArt}>
+              <ItemArt slug={gift.slug} size={96} />
+            </View>
             <ThemedText type="smallBold" style={styles.center}>
               Free party gift: {gift.name}
             </ThemedText>
@@ -75,6 +78,7 @@ export default function PartyScreen() {
 }
 
 const styles = StyleSheet.create({
+  giftArt: { alignSelf: 'center' },
   fill: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three },
   hero: { borderRadius: Spacing.four, padding: Spacing.four, gap: Spacing.two },

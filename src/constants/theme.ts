@@ -7,20 +7,22 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// Aqua Gloss / Frutiger Aero colors. "light" is the daytime look (Classic Aero) and
+// "dark" is Aurora Night, used from 8pm to 6am on the phone's clock.
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#14304d',
+    background: '#dff2ff',
+    backgroundElement: '#ffffffd9',
+    backgroundSelected: '#cfe8ff',
+    textSecondary: '#4a6480',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#eaf4ff',
+    background: '#0b1640',
+    backgroundElement: '#1f3a7acc',
+    backgroundSelected: '#2f5aa8',
+    textSecondary: '#a8c4e8',
   },
 } as const;
 

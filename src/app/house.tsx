@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 
+import { LinearGradient } from 'expo-linear-gradient';
+
+import { AvatarFigure } from '@/components/avatar-figure';
 import { BloopFigure } from '@/components/bloop-figure';
+import { ItemArt } from '@/components/item-art';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -60,7 +64,7 @@ function PlacedItem({ placement, roomSize, selected, onSelect, onDrop }: PlacedI
         },
         selected && styles.selected,
       ]}>
-      <Text style={styles.itemEmoji}>{catalogItem(placement.slug)?.emoji}</Text>
+      <ItemArt slug={placement.slug} size={56} />
     </View>
   );
 }
@@ -92,7 +96,17 @@ export default function HouseScreen() {
     <ThemedView style={styles.fill}>
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={false}>
         <View style={[styles.room, { width: roomSize, height: roomSize }]}>
-          <View style={styles.wall} />
+          <LinearGradient colors={['#9fdcff', '#dff6ff']} style={styles.wall}>
+            <View style={styles.window}>
+              <LinearGradient colors={['#4fb8ff', '#d8f6ff']} style={StyleSheet.absoluteFill} />
+              <View style={styles.windowBar} />
+              <View style={styles.windowShine} />
+            </View>
+          </LinearGradient>
+          <LinearGradient colors={['#f4dcc0', '#e2bf98']} style={styles.floor} />
+          <View style={styles.meSpot} pointerEvents="none">
+            <AvatarFigure avatar={game.avatar} size={90} />
+          </View>
           {bloop && (
             <View style={styles.bloopSpot} pointerEvents="none">
               <BloopFigure color={colorHex(bloop.color)} size={44} />
@@ -146,7 +160,7 @@ export default function HouseScreen() {
                 accessibilityLabel={`Place ${item.name}`}
                 onPress={() => place(item.inventoryId)}
                 style={[styles.trayItem, { backgroundColor: theme.backgroundElement }]}>
-                <Text style={styles.trayEmoji}>{item.emoji}</Text>
+                <ItemArt slug={item.slug} size={48} />
               </Pressable>
             ))}
           </View>
@@ -163,10 +177,14 @@ const styles = StyleSheet.create({
   room: {
     alignSelf: 'center',
     borderRadius: Spacing.three,
-    backgroundColor: '#E9C9A1',
     overflow: 'hidden',
   },
-  wall: { height: '25%', backgroundColor: '#F4E3CF' },
+  wall: { height: '30%', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: '#ffffff' },
+  floor: { flex: 1 },
+  window: { width: '34%', height: '62%', borderRadius: 10, borderWidth: 4, borderColor: '#ffffff', overflow: 'hidden' },
+  windowBar: { position: 'absolute', left: '48%', top: 0, bottom: 0, width: 4, backgroundColor: '#ffffff' },
+  windowShine: { position: 'absolute', left: 6, top: 4, width: '40%', height: 8, borderRadius: 4, backgroundColor: '#ffffffaa' },
+  meSpot: { position: 'absolute', left: 10, bottom: 6 },
   placed: {
     position: 'absolute',
     width: ITEM_SIZE,

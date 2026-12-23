@@ -1,7 +1,8 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { IconArt } from '@/components/item-art';
 import { PlaceScreen } from '@/components/place-screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -38,7 +39,7 @@ export default function ArcadeScreen() {
           <Pressable
             accessibilityRole="button"
             style={StyleSheet.flatten([styles.card, { backgroundColor: theme.backgroundElement }])}>
-            <Text style={styles.emoji}>{game.emoji}</Text>
+            <IconArt id={game.id} size={52} />
             <View style={styles.cardText}>
               <ThemedText type="smallBold">{game.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Spacing.three,
   },
-  emoji: { fontSize: 40 },
   cardText: { flex: 1, gap: Spacing.half },
   board: { gap: Spacing.one },
 });

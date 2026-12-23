@@ -1,10 +1,11 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { FoodBar } from '@/components/food-bar';
 import { PlaceScreen } from '@/components/place-screen';
+import { IconArt } from '@/components/item-art';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -51,7 +52,7 @@ export default function SnackShackScreen() {
 
       {SNACKS.map((item) => (
         <View key={item.slug} style={[styles.row, { backgroundColor: theme.backgroundElement }]}>
-          <Text style={styles.emoji}>{item.emoji}</Text>
+          <IconArt id={item.slug} size={52} />
           <View style={styles.rowText}>
             <ThemedText type="smallBold">{item.name}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">

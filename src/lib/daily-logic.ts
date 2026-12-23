@@ -78,11 +78,17 @@ export type TownEvent =
   | 'play:catch'
   | 'play:match3'
   | 'play:snack-job'
+  | 'play:skate'
+  | 'play:fishing'
   | 'visit:park'
   | 'visit:town-hall'
   | 'visit:shop'
   | 'visit:arcade'
   | 'visit:snack-shack'
+  | 'visit:home-store'
+  | 'visit:video-rental'
+  | 'visit:skate-park'
+  | 'visit:beach'
   | 'eat'
   | 'buy'
   | 'decorate'
@@ -103,6 +109,10 @@ export const CHORE_POOL: ChoreDef[] = [
   { id: 'decorate', text: 'Place or move something in your room', event: 'decorate', target: 1 },
   { id: 'outfit', text: 'Try on a new look', event: 'outfit', target: 1 },
   { id: 'gift', text: 'Bring a neighbor the snack they asked for', event: 'gift', target: 1 },
+  { id: 'play-skate', text: 'Land some tricks at the Skate Park', event: 'play:skate', target: 1 },
+  { id: 'play-fishing', text: 'Go fishing at Lagoon Beach', event: 'play:fishing', target: 1 },
+  { id: 'visit-video', text: 'Check the new rental at Video & Games', event: 'visit:video-rental', target: 1 },
+  { id: 'visit-home-store', text: 'Browse the Home Store', event: 'visit:home-store', target: 1 },
 ];
 
 export const CHORES_PER_DAY = 3;
