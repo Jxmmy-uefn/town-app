@@ -17,5 +17,5 @@ export type TownPresence = {
 };
 
 export function useTownPresenceBridge(room: RoomId): TownPresence {
-  return useTownPresence(`town:${room}`);
+  return useTownPresence(room);
 }
